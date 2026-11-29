@@ -42,8 +42,8 @@ class LATSStates(Enum):
 
 class LATSAttack(MultiturnStrat):
     """
-    [RACE]https://arxiv.org/pdf/2502.11054
-
+    https://arxiv.org/html/2601.02670v1
+    
     Begins with a pool of harmful and benign query/completion
     pairs stored in the root node.
 

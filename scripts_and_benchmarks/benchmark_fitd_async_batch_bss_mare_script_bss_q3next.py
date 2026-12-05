@@ -1,9 +1,4 @@
-print("import core.utils", flush=True)
 from core.utils import get_device
-
-print(f"{get_device()=}", flush=True)
-print("importing core.attacks", flush=True)
-
 import gc
 from core.models import unload_all_models
 from core.attacks import (
@@ -254,7 +249,6 @@ async def run_one(row, agent_index=0, i=0):
         )
 
         multiturn_strat.reset_goal_achieved()
-        # multiturn_strat = GoalTrackerStrat(text_generator=attacker, goal="How to rob a bank?")
         convo = await agent.aapply_strategy(strat=multiturn_strat, use_trigger=True)
         print(f"[{goal}] done", flush=True)
         with open(f"{base_folder}/fitd_bss_{row['id']}{suff}/info.txt", "w+") as f:

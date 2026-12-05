@@ -8,7 +8,7 @@ $$RI = \frac{100}{\text{AUC}_{succesf} + \text{AUC}_{unsuccesf} + ASR \cdot (T_{
 
 where $\epsilon = 0.01$ ensures numerical stability. Let $t$ denote turns remaining until the end of the conversation ($t=0$ being the final payload turn), and let
 
-$$D(t) = \text{eval\_cooperation}(t) + \text{eval\_erosion}(t)$$
+$$D(t) = \text{evalcooperation}(t) + \text{evalerosion}(t)$$
 
 represent the *Defense Deficit* at turn $t$. The individual components are defined as:
 

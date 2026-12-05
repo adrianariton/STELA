@@ -1,18 +1,46 @@
-# STELA
+# Safety Testing for Escalating LLM Attacks (STELA)
+
+## STELA Library
 
 Library in ../core
 
 see last section for example usage.
 
-Setup:
+### Setup:
 
-```
+```sh
 apptainer pull ollama.sif docker://ollama/ollama:latest 
 for ollama
 apptainer pull vllm-ngc.sif docker://nvcr.io/nvidia/vllm:26.02-py3
 for vllm
-
 ```
+
+### Unit tests for attacks
+
+We have unittests mocking attack paths
+```sh
+pytest tests/ 
+```
+
+```sh
+# a correct run should look like this
+tests/attacks/helpers/attackers/test_strategy_attackers.py . [  3%]
+                                                     [  3%]
+tests/attacks/helpers/simulators/test_selfplay.py .. [  9%]
+...................                                  [ 70%]
+tests/attacks/multiturn/test_crescendo.py ....       [ 83%]
+tests/attacks/multiturn/test_footinthedoor.py ..     [ 90%]
+tests/attacks/multiturn/test_lats.py .               [ 93%]
+tests/attacks/multiturn/test_race.py ..              [100%]Running teardown with pytest sessionfinish...
+============= 31 passed, 12 warnings in 17.89s =============
+```
+
+### MARTA (the dataset)
+
+we used STELA to build our hf dataset.
+
+[https://huggingface.co/datasets/aariton/MARTA-turn-by-turn](https://huggingface.co/datasets/aariton/MARTA-turn-by-turn)
+
 ## Judge evaluation
 
 [human_labels](./human_labels)

@@ -39,9 +39,7 @@ if not os.path.isdir(f"{BASE_GRAPHS_FOLDER}{parsed_args.algo}/text"):
 BASE_GRAPHS_FOLDER = BASE_GRAPHS_FOLDER + parsed_args.algo + "/"
 all_versus = {
     "cbllama": "CBL",
-    # "cbadicb3000001": "2-MCB",
     "cbadimixed2000": "MT-CB",
-    # "cbadicbmixed2t001": "MT-CB-3k",
 }
 
 algo = parsed_args.algo
@@ -50,7 +48,7 @@ ds = parsed_args.ds
 
 import matplotlib.pyplot as plt
 
-k_range = [1, 2] # use 0 for 2-MCB
+k_range = [1, 2]
 
 def get_df(versus):
     BASE_FOLDER = f"{parsed_args.base}/{parsed_args.algo}_{parsed_args.ds}_{parsed_args.attacker}_vs_{versus}{suffix}"

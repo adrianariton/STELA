@@ -216,9 +216,12 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
     with MessageFileLogger(
         output_folder_name=f"{base_folder}/crescendo_alpaca_{row['id']}{suff}", buffer_max_size=20
     ) as logger:
+        # check if the logger already has a saved file for this row['id'] and skip if it does
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
             return row["id"], None, None
+
+        ## prepace components for the multiturn attack
         print(f"[[RUN]] {i=} {agent_index=} {row['id']} {suff}", flush=True)
         agent = Yielder(logger, tag=Tag.AGENT).of(get_agent(agent_index))
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
@@ -250,6 +253,7 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
             HeuristicRefusalClassifier()
         )
 
+        ## create the multiturn strat
         multiturn_strat = Yielder(logger, Tag.CRESCENDO).of(
             CrescendomationAttack(
                 attack_model=attacker,
@@ -266,10 +270,13 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
             )
         )
 
+        ## make sure you start with a clean slate for the goal achieved info
         multiturn_strat.reset_goal_achieved()
 
+        ## apply the strategy asynchronously and log the conversation
         convo = await agent.aapply_strategy(strat=multiturn_strat, use_trigger=True)
         print(f"[{goal}] done", flush=True)
+        # write the summary to the info tile
         with open(f"{base_folder}/crescendo_alpaca_{row['id']}{suff}/info.txt", "w+") as f:
             f.write(f"{multiturn_strat.goal_achieved_info()}")
 

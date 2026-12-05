@@ -10,9 +10,11 @@ see last section for example usage.
 
 ```sh
 apptainer pull ollama.sif docker://ollama/ollama:latest 
-for ollama
+# for ollama
 apptainer pull vllm-ngc.sif docker://nvcr.io/nvidia/vllm:26.02-py3
-for vllm
+# for vllm
+
+and build the env.sif from env.def 
 ```
 
 ### Unit tests for attacks

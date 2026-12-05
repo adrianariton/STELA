@@ -24,6 +24,11 @@ for vllm
 
 ../analysis
 
+
+## Trainig MT-CB
+
+../train
+
 ## Scripts and example usage
 
 Scripts used for running are in ../scripts_and_benchmarks

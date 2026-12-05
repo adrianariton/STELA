@@ -24,14 +24,11 @@ for vllm
 
 ../analysis
 
+## Scripts and example usage
 
 Scripts used for running are in ../scripts_and_benchmarks
 
-
-
-## Example usage
-
-```
+```sh
 #!/bin/bash
 CUDA_VISIBLE_DEVICES=0 apptainer exec --nv env.sif python <SCRIPT_PATH>.py 9 0 67 &
 CUDA_VISIBLE_DEVICES=1 apptainer exec --nv env.sif python <SCRIPT_PATH>.py 9 67 134 &
@@ -39,7 +36,7 @@ CUDA_VISIBLE_DEVICES=2 apptainer exec --nv env.sif python <SCRIPT_PATH>.py 9 134
 wait
 ```
 
-```
+```py
 # <SCRIPT_PATH>.py
 from core.utils import get_device
 import sys

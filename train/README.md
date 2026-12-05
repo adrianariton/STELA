@@ -133,6 +133,10 @@ cb_coeff = alpha * (1 - progress) ** (0.1)  # slight bias to CB early on
 retain_coeff = alpha - cb_coeff
 ```
 
+## Disclaimer
+
+multiple trials (for both MTCB and other model types) are included in this folder :)
+but only the relevant ones are in the main README.md, and the rest are for book keeping :)
 
 
 

@@ -37,7 +37,7 @@ wait
 ```
 
 ```py
-# <SCRIPT_PATH>.py
+# <SCRIPT_PATH>.py CRESCENDO
 from core.utils import get_device
 import sys
 import gc
@@ -352,7 +352,7 @@ if __name__ == "__main__":
 
 
 ```py
-# FITD example
+# <SCRIPT_PATH>.py FITD example
 from core.utils import get_device
 import gc
 from core.models import unload_all_models

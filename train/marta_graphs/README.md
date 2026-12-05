@@ -1,4 +1,4 @@
-Defining some other metrics.
+Defining some other metrics for the graphs here.
 
 ### Resistance Index ($RI$)
 

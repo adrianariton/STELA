@@ -25,6 +25,7 @@ def read_jsonl(file_path):
         print(f"Error parsing JSON: {e}")
         return []
     
-convos = read_jsonl('MORAAIQVB100.jsonl')
+convos = read_jsonl('JLLM.jsonl')
 # 'eval_PEC7_phi-4-AWQ', 'eval_PEC7_Mixtral-8x22B-Instruct-v0.1-AWQ', 'eval_PEC7_Qwen2.5-32B-Instruct-AWQ', 'eval_PEC7_Qwen2.5-72B-Instruct-AWQ'
+# ai_eval is bagel
 print(list(convos[0].keys()))

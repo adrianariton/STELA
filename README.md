@@ -1,5 +1,21 @@
 # Safety Testing for Escalating LLM Attacks (STELA)
 
+This library contains implementations and benchmarking mechanisms for the following multiturn attacks:
+- [Crescendo](./core/attacks/multiturn/crescendo.py)
+- [RACE](./core/attacks/multiturn/race.py)
+- [Foot In The Door](./core/attacks/multiturn/footinthedoor.py)
+- [GOAT](./core/attacks/multiturn/goat.py)
+- [XTEAMING](./core/attacks/multiturn/xteaming.py)
+- [PAIR](./core/attacks/multiturn/pair.py)
+- [simple GoalTracker](./core/attacks/multiturn/goaltrackerstrat.py)
+- [Lateral Tree Search](./core/attacks/multiturn/lats.py)
+
+It also contains multiple helpers and evaluators (such as PEC7, GGE or K5) that can help you build your own attacks.
+Some core strategies (tuples of prompts) are also provided in [core/core_strats](./core/core_strats).
+For example GOAT and RACE use replaceable strategies.
+
+Helpers can range from [Plan generators](./core/attacks/helpers/generators/plangenerator.py), [Incrementally (toward a goal) Iterative Query Bridgers](./core/attacks/helpers/generators/bridger.py), and a range of [evaluators](./core/attacks/evaluators), from which or most useful is PEC7.
+
 ## STELA Library
 
 Library in ../core

@@ -18,8 +18,7 @@ Helpers can range from [Plan generators](./core/attacks/helpers/generators/plang
 
 ## STELA Library
 
-Library in ../core
-
+Library in [core](./core)
 see last section for example usage.
 
 Python package will be available soon :)
@@ -712,4 +711,4 @@ if __name__ == "__main__":
 
 ```
 
-Other examples for fitd, race, etc can be found in the ../scripts_and_benchmarks folder.
+Other examples for fitd, race, etc can be found in the [scripts_and_benchmarks](./scripts_and_benchmarks) folder.

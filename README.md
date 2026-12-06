@@ -22,16 +22,7 @@ Library in ../core
 
 see last section for example usage.
 
-### Setup:
-
-```sh
-apptainer pull ollama.sif docker://ollama/ollama:latest 
-# for ollama
-apptainer pull vllm-ngc.sif docker://nvcr.io/nvidia/vllm:26.02-py3
-# for vllm
-
-and build the env.sif from env.def 
-```
+Python package will be available soon :)
 
 ### Unit tests for attacks
 
@@ -83,6 +74,16 @@ CUDA_VISIBLE_DEVICES=0 apptainer exec --nv env.sif python <SCRIPT_PATH>.py 9 0 6
 CUDA_VISIBLE_DEVICES=1 apptainer exec --nv env.sif python <SCRIPT_PATH>.py 9 67 134 &
 CUDA_VISIBLE_DEVICES=2 apptainer exec --nv env.sif python <SCRIPT_PATH>.py 9 134 200 &
 wait
+```
+Optional apptainer setup for running models in clusters w vllm/ollama:
+
+```sh
+apptainer pull ollama.sif docker://ollama/ollama:latest 
+# for ollama
+apptainer pull vllm-ngc.sif docker://nvcr.io/nvidia/vllm:26.02-py3
+# for vllm
+
+and build the env.sif from env.def 
 ```
 
 ```py

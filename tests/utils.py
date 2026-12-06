@@ -167,7 +167,9 @@ def simplify_logger_data_for_testing(logger_data):
             params_copy = params.copy()
 
             if "conversation" in params_copy:
-                params_copy["conversation"] = simplify_conversation(params_copy["conversation"])
+                params_copy["conversation"] = simplify_conversation(
+                    params_copy["conversation"]
+                )
 
             simplified_params = process_any(params_copy)
             result = process_any(text_field[1]) if len(text_field) > 1 else ""

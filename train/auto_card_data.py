@@ -21,7 +21,10 @@ configs_block = {"configs": []}
 # Add Main Config
 if main_shards:
     configs_block["configs"].append(
-        {"config_name": "default", "data_files": [{"split": "train", "path": "train-*.parquet"}]}
+        {
+            "config_name": "default",
+            "data_files": [{"split": "train", "path": "train-*.parquet"}],
+        }
     )
 
 # Add Mini Config pointing directly into your 'data/' directory folder
@@ -34,7 +37,9 @@ if mini_train or mini_test or mini_val:
     if mini_val:
         data_files.append({"split": "mini-val", "path": "data/mini-val-*.parquet"})
 
-    configs_block["configs"].append({"config_name": "mini_version", "data_files": data_files})
+    configs_block["configs"].append(
+        {"config_name": "mini_version", "data_files": data_files}
+    )
 
 print("\n--- COPY EVERYTHING BELOW THIS LINE ---")
 print(yaml.dump(configs_block, sort_keys=False, default_flow_style=False))

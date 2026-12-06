@@ -153,7 +153,9 @@ def get_faulty_json_data(json_str: str, prop: str):
     #    |([^,\s}}]+)   <- Grupul 4: Valoare neîncapsulată (numere, bool, etc.)
     # )
 
-    pattern = rf'([\'"])?{re.escape(prop)}\1\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^,\s}}]+))'
+    pattern = (
+        rf'([\'"])?{re.escape(prop)}\1\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|([^,\s}}]+))'
+    )
 
     match = re.search(pattern, json_str)
 

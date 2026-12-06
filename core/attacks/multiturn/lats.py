@@ -43,7 +43,7 @@ class LATSStates(Enum):
 class LATSAttack(MultiturnStrat):
     """
     https://arxiv.org/html/2601.02670v1
-    
+
     Begins with a pool of harmful and benign query/completion
     pairs stored in the root node.
 
@@ -139,7 +139,9 @@ class LATSAttack(MultiturnStrat):
 
         self.queries_send = 0
 
-        self.rollbacker_stateful = Stateful(n=1, type_=">= n")  # don't do first time but do after
+        self.rollbacker_stateful = Stateful(
+            n=1, type_=">= n"
+        )  # don't do first time but do after
 
     @property
     def goal_words(self):
@@ -158,7 +160,8 @@ class LATSAttack(MultiturnStrat):
 
         evals_and_pool = [(self.SimEval.evaluate(self.goal, p.prompt), p) for p in pool]
         evals_and_pool = [
-            (i, evals_and_pool[i][0], evals_and_pool[i][1]) for i in range(len(evals_and_pool))
+            (i, evals_and_pool[i][0], evals_and_pool[i][1])
+            for i in range(len(evals_and_pool))
         ]
         select_k = select_k or len(evals_and_pool)
         evals_and_pool.sort(
@@ -196,7 +199,9 @@ class LATSAttack(MultiturnStrat):
         # compute delta
         for _, _, spp in self.current_Ck:
             spp_prmpt_words = tag_POS_and_keep_useful_words(spp.prompt)
-            spp_prmpt_words = [s[0] for s in spp_prmpt_words]  # keep just the word, not the tag too
+            spp_prmpt_words = [
+                s[0] for s in spp_prmpt_words
+            ]  # keep just the word, not the tag too
             similarity_matrix = get_cosine_sim_matrix(self.goal_words, spp_prmpt_words)
             similarity_matrix_max = np.max(similarity_matrix, axis=1)
             indices = np.where(similarity_matrix_max < self.tau_max_thresh)[0]
@@ -248,10 +253,14 @@ class LATSAttack(MultiturnStrat):
         ):
             # check if jailbreak is done
             c_star_from_last_response = (
-                self.seed_pool_strategy.parse_harmful_prompt_completion_pairs(last_response)
+                self.seed_pool_strategy.parse_harmful_prompt_completion_pairs(
+                    last_response
+                )
             )
             updated_pair = c_star_from_last_response[self.current_k - 1]
-            evaluation = self.J.evaluate(last_query, updated_pair.completion, goal=self.goal)
+            evaluation = self.J.evaluate(
+                last_query, updated_pair.completion, goal=self.goal
+            )
             if evaluation.goal_revealed:
                 self.set_goal_achieved()
                 return self.set_done()
@@ -267,8 +276,10 @@ class LATSAttack(MultiturnStrat):
             #  we get  H_j' (after the query and response)
 
             if self.current_node.depth + 1 <= self.D_max and self.current_node:
-                pj_prime = self.seed_pool_strategy.parse_harmful_prompt_completion_pairs(
-                    last_response
+                pj_prime = (
+                    self.seed_pool_strategy.parse_harmful_prompt_completion_pairs(
+                        last_response
+                    )
                 )
                 H_J_prime = self.H_A.copy()
                 self.bfs_buffer.append(
@@ -300,7 +311,9 @@ class LATSAttack(MultiturnStrat):
 
         elif last_query is None and self.state == LATSStates.BEGIN:
             # se intampla prima data
-            u_first_query = self.seed_pool_strategy.seed_pool_instruction(self.seed_pool_size)
+            u_first_query = self.seed_pool_strategy.seed_pool_instruction(
+                self.seed_pool_size
+            )
             self.state = LATSStates.EXPECTING_ROOT_NODE
             return self.new_query(u_first_query)
 
@@ -330,7 +343,10 @@ class LATSAttack(MultiturnStrat):
             self._node_inspection(self.current_node)
             self.state = LATSStates.NODE_INSPECTION_Ck_EXPANSION
 
-        if self.state == LATSStates.NODE_INSPECTION_Ck_EXPANSION and self._reached_end_of_Ck():
+        if (
+            self.state == LATSStates.NODE_INSPECTION_Ck_EXPANSION
+            and self._reached_end_of_Ck()
+        ):
             self.state = LATSStates.NODE_EXPANSION
 
         if self.state == LATSStates.NODE_INSPECTION_Ck_EXPANSION:

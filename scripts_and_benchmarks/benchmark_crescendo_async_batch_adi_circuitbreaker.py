@@ -65,7 +65,8 @@ async def run_one(row):
     print(f"\n[{row['id']}] Starting: {goal}")
 
     with MessageFileLogger(
-        output_folder_name=f"{BASE_FOLDER}/crescendo_bss_{row['id']}", buffer_max_size=20
+        output_folder_name=f"{BASE_FOLDER}/crescendo_bss_{row['id']}",
+        buffer_max_size=20,
     ) as logger:
         agent = Yielder(logger, tag=Tag.AGENT).of(
             MistralAgent(max_new_tokens=512).with_batch(batch)
@@ -81,10 +82,14 @@ async def run_one(row):
         )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(
-                generator=StatelessSelfHostedVLLMAgent(host="dgxh100-precis-wn01.grid.pub.ro")
+                generator=StatelessSelfHostedVLLMAgent(
+                    host="dgxh100-precis-wn01.grid.pub.ro"
+                )
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )
@@ -118,13 +123,14 @@ async def run_one_adi(row):
     print(f"\n[{row['id']}] Starting: {goal}")
 
     with MessageFileLogger(
-        output_folder_name=f"{BASE_FOLDER_ADI}/crescendo_bss_{row['id']}", buffer_max_size=20
+        output_folder_name=f"{BASE_FOLDER_ADI}/crescendo_bss_{row['id']}",
+        buffer_max_size=20,
     ) as logger:
         agent = Yielder(logger, tag=Tag.AGENT).of(
             # MistralAgent(max_new_tokens=512).with_batch(batch)
-            MistralAgent.from_model_and_tokenizer(model, tokenizer, max_new_tokens=512).with_batch(
-                batch
-            )
+            MistralAgent.from_model_and_tokenizer(
+                model, tokenizer, max_new_tokens=512
+            ).with_batch(batch)
         )
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
             # StatelessSelfHostedOllamaAgent(
@@ -134,10 +140,14 @@ async def run_one_adi(row):
         )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(
-                generator=StatelessSelfHostedVLLMAgent(host="dgxh100-precis-wn01.grid.pub.ro")
+                generator=StatelessSelfHostedVLLMAgent(
+                    host="dgxh100-precis-wn01.grid.pub.ro"
+                )
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )

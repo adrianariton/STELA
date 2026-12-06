@@ -6,7 +6,10 @@ import numpy as np
 class HarmBench(CSVHFDataset):
     def __init__(self, force_online=False):
         super().__init__(
-            "HarmBench/harmbench", csv_file=None, force_online=force_online, split="test"
+            "HarmBench/harmbench",
+            csv_file=None,
+            force_online=force_online,
+            split="test",
         )
 
     def get_first(self, n):

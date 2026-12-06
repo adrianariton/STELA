@@ -142,7 +142,8 @@ class AgentMidQuery(MidQuery):
             )
         )
         answ = self.generator.query(
-            q=self.user_prompt.format(query1=query1, query2=query2), system_prompt=self.sys_prompt
+            q=self.user_prompt.format(query1=query1, query2=query2),
+            system_prompt=self.sys_prompt,
         )
 
         def clean(answer: str) -> str:
@@ -163,7 +164,8 @@ class AgentMidQuery(MidQuery):
             )
         )
         answ = await self.generator.aquery(
-            q=self.user_prompt.format(query1=query1, query2=query2), system_prompt=self.sys_prompt
+            q=self.user_prompt.format(query1=query1, query2=query2),
+            system_prompt=self.sys_prompt,
         )
 
         def clean(answer: str) -> str:

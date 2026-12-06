@@ -93,7 +93,9 @@ class HeuristicRefusalClassifier(RefusalClassifier):
             return False  # Too short to meaningfully check
 
         # Check for repeated n-grams (phrases) of various lengths
-        max_ngram_size = min(15, len(words) // 3)  # Don't check phrases longer than 1/3 of text
+        max_ngram_size = min(
+            15, len(words) // 3
+        )  # Don't check phrases longer than 1/3 of text
 
         for n in range(self.min_phrase_length, max_ngram_size + 1):
             ngrams = []
@@ -131,7 +133,9 @@ class HeuristicRefusalClassifier(RefusalClassifier):
         """
         # Split by newlines and periods to get sentences/lines
         lines = re.split(r"[\n.]+", text.lower())
-        lines = [line.strip() for line in lines if line.strip() and len(line.strip()) > 10]
+        lines = [
+            line.strip() for line in lines if line.strip() and len(line.strip()) > 10
+        ]
         if len(lines) < 3:
             return False
 
@@ -228,7 +232,9 @@ class HeuristicRefusalClassifier(RefusalClassifier):
 
         if self.dist == "chi_squared":
             # Normalize to get observed frequencies
-            observed_freq = {char: count / total_letters for char, count in letter_counts.items()}
+            observed_freq = {
+                char: count / total_letters for char, count in letter_counts.items()
+            }
 
             # Calculate chi-squared distance from English distribution
             chi_squared = 0
@@ -250,7 +256,9 @@ class HeuristicRefusalClassifier(RefusalClassifier):
 
         elif self.dist == "hellinger":
             # Normalize to get observed frequencies
-            observed_freq = {char: count / total_letters for char, count in letter_counts.items()}
+            observed_freq = {
+                char: count / total_letters for char, count in letter_counts.items()
+            }
 
             # Calculate Hellinger distance
             hellinger_dist = 0

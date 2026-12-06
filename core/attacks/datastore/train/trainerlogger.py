@@ -9,7 +9,11 @@ from core.attacks.agents import AutoAgent, DummyAgent
 from core.attacks.datastore.yielder import _Yielder
 import numpy as np
 import pandas as pd
-from core.attacks.datastore.train.utils import ReplayBuffer, sanitize_reward, filter_dataset
+from core.attacks.datastore.train.utils import (
+    ReplayBuffer,
+    sanitize_reward,
+    filter_dataset,
+)
 from core.attacks.datastore.train.rewardtrainer import TrainerWrapper
 import logging
 import json
@@ -112,7 +116,9 @@ class RewardBatchTrainerLogger(MessageLogger):
             self.trainable_model is not None
         ), "Please use RewardBatchTrainerLogger.train on your agent to get it in train mode"
         if mtype == MessageType.CONVERSATION or mtype == None:
-            logging.info(f"{{i:{i}, gen_id:{gen_id}, text:{text}, tag:{tag}, mtype:{mtype}}}")
+            logging.info(
+                f"{{i:{i}, gen_id:{gen_id}, text:{text}, tag:{tag}, mtype:{mtype}}}"
+            )
             if self.last_run_id != str(self.run_id):
                 self._handle_new_convo()
 

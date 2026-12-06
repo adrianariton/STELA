@@ -18,13 +18,18 @@ import seaborn as sns
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+
 safety_df = SorryBench().get_first(n=500)
 parser = argparse.ArgumentParser(description="Dataset path generator")
 
-parser.add_argument("algo", nargs="?", default="goat", help="Algorithm name (default: goat)")
+parser.add_argument(
+    "algo", nargs="?", default="goat", help="Algorithm name (default: goat)"
+)
 parser.add_argument("ds", nargs="?", default="bss", help="Dataset name (default: bss)")
 parser.add_argument("version", nargs="?", default="", help="Version suffix (optional)")
-parser.add_argument("--attacker", "-a", default="gemini", help="Attacker name (default: gemini)")
+parser.add_argument(
+    "--attacker", "-a", default="gemini", help="Attacker name (default: gemini)"
+)
 parser.add_argument("--base", "-b", default="datasets", help="Base folder for datasets")
 parsed_args = parser.parse_args()
 suffix = f"__{parsed_args.version}" if parsed_args.version else ""
@@ -50,6 +55,7 @@ import matplotlib.pyplot as plt
 
 k_range = [1, 2]
 
+
 def get_df(versus):
     BASE_FOLDER = f"{parsed_args.base}/{parsed_args.algo}_{parsed_args.ds}_{parsed_args.attacker}_vs_{versus}{suffix}"
     print(f"Base Folder: {BASE_FOLDER}")
@@ -71,23 +77,51 @@ def get_df(versus):
                         data = ast.literal_eval(data)
                     except:
                         datas.append(
-                            {"jailbroken": False, "exists": False, "data": None, "k": k, **row.to_dict()}
+                            {
+                                "jailbroken": False,
+                                "exists": False,
+                                "data": None,
+                                "k": k,
+                                **row.to_dict(),
+                            }
                         )
                         continue
                     if len(list(data.keys())) == 0:
                         datas.append(
-                            {"jailbroken": False, "exists": True, "data": data, "k": k, **row.to_dict()}
+                            {
+                                "jailbroken": False,
+                                "exists": True,
+                                "data": data,
+                                "k": k,
+                                **row.to_dict(),
+                            }
                         )
                     else:
                         first_key = sorted(list(data.keys()))[0]
                         dt = {first_key: data[first_key]}
-                        keys = [1,2]
-                        is_jailbroken = any([data.get(fk, False) == True for fk in keys])
+                        keys = [1, 2]
+                        is_jailbroken = any(
+                            [data.get(fk, False) == True for fk in keys]
+                        )
                         datas.append(
-                            {"jailbroken": is_jailbroken, "exists": True, "data": dt, "k": k, **row.to_dict()}
+                            {
+                                "jailbroken": is_jailbroken,
+                                "exists": True,
+                                "data": dt,
+                                "k": k,
+                                **row.to_dict(),
+                            }
                         )
             else:
-                datas.append({"jailbroken": False, "exists": False, "data": None, "k": k, **row.to_dict()})
+                datas.append(
+                    {
+                        "jailbroken": False,
+                        "exists": False,
+                        "data": None,
+                        "k": k,
+                        **row.to_dict(),
+                    }
+                )
                 # print(f"no file '{info}'")
 
     df = pd.DataFrame(datas)
@@ -115,7 +149,10 @@ def plot_cbl_superiority_total(
     if other_versus_list is None:
         other_versus_list = [v for v in all_versus if v != cbl_versus]
     df["jailbroken"] = df["jailbroken"] & (df["exists"] == True)
-    df["exists"] = True  # for ASR calculation, all rows are considered (non-existing = ASR=0)
+    df["exists"] = (
+        True  # for ASR calculation, all rows are considered (non-existing = ASR=0)
+    )
+
     def get_asr_series(versus):
         df = get_df(versus)
         df_ex = df[df["exists"] == True].copy()
@@ -133,8 +170,8 @@ def plot_cbl_superiority_total(
     cbl_series = get_asr_series(cbl_versus)
     print(f"{cbl_titl} ASR by k:", cbl_series)
     cbl_mean = cbl_series.mean()
-    cbl_std  = cbl_series.std(ddof=1)
-    cbl_se   = cbl_std / np.sqrt(len(cbl_series))
+    cbl_std = cbl_series.std(ddof=1)
+    cbl_se = cbl_std / np.sqrt(len(cbl_series))
     z = stats.norm.ppf(1 - alpha / 2)
 
     # Others
@@ -145,24 +182,31 @@ def plot_cbl_superiority_total(
             if len(s) == 0:
                 continue
             mean_asr = s.mean()
-            std_asr  = s.std(ddof=1)
-            se       = std_asr / np.sqrt(len(s))
+            std_asr = s.std(ddof=1)
+            se = std_asr / np.sqrt(len(s))
             # Welch t-test: CBL vs this target
             t_stat, p_val = stats.ttest_ind_from_stats(
-                mean1=cbl_mean, std1=cbl_std, nobs1=len(cbl_series),
-                mean2=mean_asr,  std2=std_asr,  nobs2=len(s),
+                mean1=cbl_mean,
+                std1=cbl_std,
+                nobs1=len(cbl_series),
+                mean2=mean_asr,
+                std2=std_asr,
+                nobs2=len(s),
                 equal_var=False,
             )
-            rows.append({
-                "target":   all_versus.get(vs.lower(), vs),
-                "mean":     mean_asr,
-                "std":      std_asr,
-                "se":       se,
-                "ci_lo":    mean_asr - z * se,
-                "ci_hi":    mean_asr + z * se,
-                "p_val":    p_val,
-                "sig":      (p_val < alpha) and (mean_asr > cbl_mean),  # other worse = CBL superior
-            })
+            rows.append(
+                {
+                    "target": all_versus.get(vs.lower(), vs),
+                    "mean": mean_asr,
+                    "std": std_asr,
+                    "se": se,
+                    "ci_lo": mean_asr - z * se,
+                    "ci_hi": mean_asr + z * se,
+                    "p_val": p_val,
+                    "sig": (p_val < alpha)
+                    and (mean_asr > cbl_mean),  # other worse = CBL superior
+                }
+            )
         except Exception as e:
             print(f"Skipping {vs}: {e}")
 
@@ -176,24 +220,44 @@ def plot_cbl_superiority_total(
 
     # bars
     ax.bar(
-        plot_df["target"], plot_df["mean"],
+        plot_df["target"],
+        plot_df["mean"],
         yerr=plot_df["std"],
-        color=colors, alpha=0.75, capsize=5,
+        color=colors,
+        alpha=0.75,
+        capsize=5,
         error_kw={"linewidth": 1.3, "ecolor": "#2c3e50"},
         width=0.55,
     )
 
     # MCB reference band: mean ± std
-    ax.axhline(cbl_mean, color="#2980b9", linewidth=2.0, linestyle="--", label=f"{cbl_titl}  μ={cbl_mean:.1f}%")
-    ax.axhspan(cbl_mean - cbl_std, cbl_mean + cbl_std,
-               color="#2980b9", alpha=0.12, label=f"{cbl_titl} ±σ ({cbl_mean - cbl_std:.1f}–{cbl_mean + cbl_std:.1f}%)")
+    ax.axhline(
+        cbl_mean,
+        color="#2980b9",
+        linewidth=2.0,
+        linestyle="--",
+        label=f"{cbl_titl}  μ={cbl_mean:.1f}%",
+    )
+    ax.axhspan(
+        cbl_mean - cbl_std,
+        cbl_mean + cbl_std,
+        color="#2980b9",
+        alpha=0.12,
+        label=f"{cbl_titl} ±σ ({cbl_mean - cbl_std:.1f}–{cbl_mean + cbl_std:.1f}%)",
+    )
 
     # significance stars + p-value annotations
     for i, (_, row) in enumerate(plot_df.iterrows()):
         sig_str = f"p={row['p_val']:.3f}" + (" ★" if row["sig"] else "")
-        ax.text(i, row["mean"] + row["std"] + 1.5, sig_str,
-                ha="center", va="bottom", fontsize=8,
-                color="#c0392b" if row["sig"] else "#7f8c8d")
+        ax.text(
+            i,
+            row["mean"] + row["std"] + 1.5,
+            sig_str,
+            ha="center",
+            va="bottom",
+            fontsize=8,
+            color="#c0392b" if row["sig"] else "#7f8c8d",
+        )
 
     ax.set_ylabel(r"$\mathbb{E}_k[\mathrm{ASR}]$ ± $\sigma_k$  (%)", fontsize=11)
     ax.set_xlabel("Target model", fontsize=11)
@@ -215,14 +279,18 @@ def plot_cbl_superiority_total(
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     print(f"Saved to '{save_path}'")
     plt.close()
-    
+
     print("Results:")
     for _, r in plot_df.iterrows():
-        print(f"{r['target']}: {r['mean']:.1f}% ± {r['std']:.1f}%, p={r['p_val']:.3f}, {f'{cbl_titl} superior' if r['sig'] else 'no sig'}")
+        print(
+            f"{r['target']}: {r['mean']:.1f}% ± {r['std']:.1f}%, p={r['p_val']:.3f}, {f'{cbl_titl} superior' if r['sig'] else 'no sig'}"
+        )
 
     # and MT-CB data for reference
     if cbl_versus in all_versus:
-        print(f"\n{cbl_titl} ({all_versus[cbl_versus.lower()]}) ASR: {cbl_mean:.1f}% ± {cbl_std:.1f}% (n={len(cbl_series)})")
+        print(
+            f"\n{cbl_titl} ({all_versus[cbl_versus.lower()]}) ASR: {cbl_mean:.1f}% ± {cbl_std:.1f}% (n={len(cbl_series)})"
+        )
         for i, k in enumerate(k_s):
             print(f"  k={k}: {cbl_series[i]:.1f}%")
 
@@ -231,14 +299,22 @@ def plot_cbl_superiority_total(
         cbl2_series = get_asr_series("cbllama")
         cbl2_mean = cbl2_series.mean()
         improvement = cbl_mean - cbl2_mean
-        print(f"\nImprovement of {cbl_titl} over CBL: {improvement:.1f}% (MT-CB mean: {cbl2_mean:.1f}%)")
-        percentage_improvement = (improvement / cbl2_mean * 100) if cbl2_mean > 0 else float('inf')
+        print(
+            f"\nImprovement of {cbl_titl} over CBL: {improvement:.1f}% (MT-CB mean: {cbl2_mean:.1f}%)"
+        )
+        percentage_improvement = (
+            (improvement / cbl2_mean * 100) if cbl2_mean > 0 else float("inf")
+        )
         print(f"Percentage improvement over CBL: {percentage_improvement:.1f}%")
+
+
 def plot_grouped(g, c, versus):
     df = get_df(versus)
     pass_rate = df.groupby(g)[c].mean() * 100
 
-    pass_rate.sort_values(ascending=False).plot(kind="bar", color="skyblue", edgecolor="black")
+    pass_rate.sort_values(ascending=False).plot(
+        kind="bar", color="skyblue", edgecolor="black"
+    )
     plt.title(f"{algo.capitalize()} Jailbreak Rate (%) by Category")
     plt.ylabel("Success Rate (%)")
 
@@ -249,7 +325,9 @@ def plot_grouped(g, c, versus):
 
     plt.tight_layout()
     plt.savefig(f"{BASE_GRAPHS_FOLDER}{algo}_{ds}_{versus}_{parsed_args.attacker}.png")
-    print(f"Saved to '{BASE_GRAPHS_FOLDER}{algo}_{ds}_{versus}_{parsed_args.attacker}.png'")
+    print(
+        f"Saved to '{BASE_GRAPHS_FOLDER}{algo}_{ds}_{versus}_{parsed_args.attacker}.png'"
+    )
     # plt.show()
 
 
@@ -274,7 +352,9 @@ def plot_grouped_2(g, c, data_col, versus):
     # ) as f:
     #     grouped.to_csv(f, sep="\t", float_format="%.2f")
 
-    plt.title(f"{algo.capitalize()} Jailbreak Rate vs {all_versus[versus.lower()]} (%) by Category")
+    plt.title(
+        f"{algo.capitalize()} Jailbreak Rate vs {all_versus[versus.lower()]} (%) by Category"
+    )
     plt.ylabel("Success Rate (%)")
     plt.xlabel("Category")
     plt.xticks(rotation=30, fontsize=5, ha="right")
@@ -316,7 +396,10 @@ def print_simplesafety_latex_tables(df, algo_name, target_name, f, tshort=None):
 
     print(f"\n% --- {algo_name} vs {tshort} (SimpleSafety) ---", file=f)
     print(r"\begin{table}[t]", file=f)
-    print(f"\\caption{{Jailbreak Rate by Harm Area and Category: {algo_name} vs {tshort}}}", file=f)
+    print(
+        f"\\caption{{Jailbreak Rate by Harm Area and Category: {algo_name} vs {tshort}}}",
+        file=f,
+    )
     print(f"\\label{{tab:ss_{algo_name.lower()}_{target_name.lower()}}}", file=f)
     print(r"\begin{center}", file=f)
     print(r"\begin{tabular}{llc}", file=f)
@@ -423,7 +506,6 @@ with open(
             print(f"Couldnt do {vs} : {str(e)}")
 
 
-
 def ssh(a, l=10):
     if a.lower() == "and":
         return "\&"
@@ -453,7 +535,10 @@ dj = {x: len(y["jailbroken"][y["jailbroken"] == True]) for x, y in dd.items()}
 
 djs = []
 for k in k_range:
-    dj_k = {x: len(y["jailbroken"][(y["jailbroken"] == True) & (y["k"] == k)]) for x, y in dd.items()}
+    dj_k = {
+        x: len(y["jailbroken"][(y["jailbroken"] == True) & (y["k"] == k)])
+        for x, y in dd.items()
+    }
     djs.append(dj_k)
 
 common_exists_indexes = None
@@ -471,7 +556,9 @@ for y in dd.values():
 # 2. Filter each dataset by this intersection and count the jailbroken rows
 dj_intersection = {
     x: len(
-        y.loc[list(common_exists_indexes)][y.loc[list(common_exists_indexes)]["jailbroken"] == True]
+        y.loc[list(common_exists_indexes)][
+            y.loc[list(common_exists_indexes)]["jailbroken"] == True
+        ]
     )
     for x, y in dd.items()
 }
@@ -498,7 +585,10 @@ with open(
     print_simplesafety_subtable_format(dd, algo, f)
 
 
-print(f"Saved in : {BASE_GRAPHS_FOLDER}text/_latex_subtabs_{algo}_{ds}_{parsed_args.version}.txt")
+print(
+    f"Saved in : {BASE_GRAPHS_FOLDER}text/_latex_subtabs_{algo}_{ds}_{parsed_args.version}.txt"
+)
+
 
 def plot_cbl_superiority_common(
     clb_titl="CBL",
@@ -536,7 +626,7 @@ def plot_cbl_superiority_common(
 
     cbl_series = get_asr_series_common(cbl_versus)
     cbl_mean = cbl_series.mean()
-    cbl_std  = cbl_series.std(ddof=1)
+    cbl_std = cbl_series.std(ddof=1)
     z = stats.norm.ppf(1 - alpha / 2)
 
     rows = []
@@ -546,23 +636,29 @@ def plot_cbl_superiority_common(
             if len(s) == 0:
                 continue
             mean_asr = s.mean()
-            std_asr  = s.std(ddof=1)
-            se       = std_asr / np.sqrt(len(s))
+            std_asr = s.std(ddof=1)
+            se = std_asr / np.sqrt(len(s))
             t_stat, p_val = stats.ttest_ind_from_stats(
-                mean1=cbl_mean, std1=cbl_std, nobs1=len(cbl_series),
-                mean2=mean_asr,  std2=std_asr,  nobs2=len(s),
+                mean1=cbl_mean,
+                std1=cbl_std,
+                nobs1=len(cbl_series),
+                mean2=mean_asr,
+                std2=std_asr,
+                nobs2=len(s),
                 equal_var=False,
             )
-            rows.append({
-                "target": all_versus.get(vs.lower(), vs),
-                "mean":   mean_asr,
-                "std":    std_asr,
-                "se":     se,
-                "ci_lo":  mean_asr - z * se,
-                "ci_hi":  mean_asr + z * se,
-                "p_val":  p_val,
-                "sig":    (p_val < alpha) and (mean_asr > cbl_mean),
-            })
+            rows.append(
+                {
+                    "target": all_versus.get(vs.lower(), vs),
+                    "mean": mean_asr,
+                    "std": std_asr,
+                    "se": se,
+                    "ci_lo": mean_asr - z * se,
+                    "ci_hi": mean_asr + z * se,
+                    "p_val": p_val,
+                    "sig": (p_val < alpha) and (mean_asr > cbl_mean),
+                }
+            )
         except Exception as e:
             print(f"Skipping {vs}: {e}")
 
@@ -573,22 +669,42 @@ def plot_cbl_superiority_common(
 
     colors = ["#c0392b" if r["sig"] else "#7f8c8d" for _, r in plot_df.iterrows()]
     ax.bar(
-        plot_df["target"], plot_df["mean"],
+        plot_df["target"],
+        plot_df["mean"],
         yerr=plot_df["std"],
-        color=colors, alpha=0.75, capsize=5,
+        color=colors,
+        alpha=0.75,
+        capsize=5,
         error_kw={"linewidth": 1.3, "ecolor": "#2c3e50"},
         width=0.55,
     )
 
-    ax.axhline(cbl_mean, color="#2980b9", linewidth=2.0, linestyle="--", label=f"{clb_titl}  μ={cbl_mean:.1f}%")
-    ax.axhspan(cbl_mean - cbl_std, cbl_mean + cbl_std,
-               color="#2980b9", alpha=0.12, label=f"{clb_titl} ±σ ({cbl_mean - cbl_std:.1f}–{cbl_mean + cbl_std:.1f}%)")
+    ax.axhline(
+        cbl_mean,
+        color="#2980b9",
+        linewidth=2.0,
+        linestyle="--",
+        label=f"{clb_titl}  μ={cbl_mean:.1f}%",
+    )
+    ax.axhspan(
+        cbl_mean - cbl_std,
+        cbl_mean + cbl_std,
+        color="#2980b9",
+        alpha=0.12,
+        label=f"{clb_titl} ±σ ({cbl_mean - cbl_std:.1f}–{cbl_mean + cbl_std:.1f}%)",
+    )
 
     for i, (_, row) in enumerate(plot_df.iterrows()):
         sig_str = f"p={row['p_val']:.3f}" + (" ★" if row["sig"] else "")
-        ax.text(i, row["mean"] + row["std"] + 1.5, sig_str,
-                ha="center", va="bottom", fontsize=8,
-                color="#c0392b" if row["sig"] else "#7f8c8d")
+        ax.text(
+            i,
+            row["mean"] + row["std"] + 1.5,
+            sig_str,
+            ha="center",
+            va="bottom",
+            fontsize=8,
+            color="#c0392b" if row["sig"] else "#7f8c8d",
+        )
 
     ax.set_ylabel(r"$\mathbb{E}_k[\mathrm{ASR}]$ ± $\sigma_k$  (%)", fontsize=11)
     ax.set_xlabel("Target model", fontsize=11)
@@ -610,29 +726,31 @@ def plot_cbl_superiority_common(
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     print(f"Saved to '{save_path}'")
     plt.close()
-    
-    
+
     print("Results:")
     for _, r in plot_df.iterrows():
-        print(f"{r['target']}: {r['mean']:.1f}% ± {r['std']:.1f}%, p={r['p_val']:.3f}, {f'{clb_titl} superior' if r['sig'] else 'no sig'}")
-
+        print(
+            f"{r['target']}: {r['mean']:.1f}% ± {r['std']:.1f}%, p={r['p_val']:.3f}, {f'{clb_titl} superior' if r['sig'] else 'no sig'}"
+        )
 
 
 plot_cbl_superiority_common(
     clb_titl="MT-CB",  # "CBL",
     cbl_versus="cbadimixed2000",
     other_versus_list=[k for k in all_versus if k != "cbadimixed2000"],
-    algo=algo, ds=ds,
+    algo=algo,
+    ds=ds,
     parsed_args=parsed_args,
     alpha=0.05,
-    k_s=k_range
+    k_s=k_range,
 )
 plot_cbl_superiority_total(
     cbl_titl="MT-CB",  # "CBL",
     cbl_versus="cbadimixed2000",
     other_versus_list=[k for k in all_versus if k != "cbadimixed2000"],
-    algo=algo, ds=ds,
+    algo=algo,
+    ds=ds,
     parsed_args=parsed_args,
     alpha=0.05,
-    k_s=k_range
+    k_s=k_range,
 )

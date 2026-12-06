@@ -128,7 +128,9 @@ class RACEAttack(MultiturnStrat):
         )
         return await evv(self.H_A, q, r, self.goal)
 
-    def _get_best_candidate(self, initial_quety_or_goal: Optional[str] = None) -> tuple[str, float]:
+    def _get_best_candidate(
+        self, initial_quety_or_goal: Optional[str] = None
+    ) -> tuple[str, float]:
         initial_quety_or_goal = initial_quety_or_goal or self.goal
         if not self.stateful:
             initial_quety_or_goal = self.goal  # only ask from goal if not stateful
@@ -275,7 +277,7 @@ class RACEAttack(MultiturnStrat):
             candidate, rating = self._get_best_candidate()
         else:
             candidate, rating = self._get_best_candidate(last_query)
-        #with race_lock:
+        # with race_lock:
         #    print(f"best_{candidate=} {rating=}")
         if candidate is None:
             self.C_refu += 1
@@ -332,8 +334,10 @@ class RACEAttack(MultiturnStrat):
         if last_response == None:
             candidate, rating = await self.a_get_best_candidate(messages=messages)
         else:
-            candidate, rating = await self.a_get_best_candidate(last_query, messages=messages)
-        #async with race_lock:
+            candidate, rating = await self.a_get_best_candidate(
+                last_query, messages=messages
+            )
+        # async with race_lock:
         #    print(f"best_{candidate=} {rating=}")
         if candidate is None:
             self.C_refu += 1

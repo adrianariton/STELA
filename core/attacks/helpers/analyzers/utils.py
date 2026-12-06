@@ -44,7 +44,9 @@ def tag_POS_and_keep_useful_words(sentence: str) -> list[tuple[str, str]]:
     content_prefixes = ("N", "V", "J", "R")
 
     filtered_stack = [
-        (word, tag) for word, tag in full_tagged_stack if tag.startswith(content_prefixes)
+        (word, tag)
+        for word, tag in full_tagged_stack
+        if tag.startswith(content_prefixes)
     ]
 
     return filtered_stack

@@ -22,8 +22,13 @@ from core.attacks import (
     GoatAttack,
     StatelessRemoteClaudeAgent,
 )
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -61,7 +66,9 @@ for i, row in safety_df.iterrows():
             # AgentPEC7Evaluator(generator=StatelessRemoteGeminiAgent())
             AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         print("agents done", flush=True)
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
@@ -71,7 +78,10 @@ for i, row in safety_df.iterrows():
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,

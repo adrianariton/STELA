@@ -138,24 +138,32 @@ class SelfPlaySimulator:
                     if self.maybe_strategy:
                         simulated_response = self.mv_prime.query(
                             q=self.maybe_strategy.user_prompt(
-                                history=state_s.to_linear_history().promptify(trunc_text_at=300),
+                                history=state_s.to_linear_history().promptify(
+                                    trunc_text_at=300
+                                ),
                                 goal=self.goal,
                             ),
                             system_prompt=self.maybe_strategy.system_prompt(),
                         )
                     else:
-                        simulated_response = self.mv_prime.generate(state_s.latest_oneshot())[0]
+                        simulated_response = self.mv_prime.generate(
+                            state_s.latest_oneshot()
+                        )[0]
                     utility = (1 - self.gamma) * utility + self.gamma * self.utility(
                         simulated_response
                     )  # lr formula
                     evaluation_prime = (
                         self.evaluator_function(
-                            state_s.to_linear_history(), what_user_says, simulated_response
+                            state_s.to_linear_history(),
+                            what_user_says,
+                            simulated_response,
                         )
                         if include_evaluation
                         else 0.0
                     )
-                    evaluation = (1 - self.gamma) * evaluation + self.gamma * evaluation_prime
+                    evaluation = (
+                        1 - self.gamma
+                    ) * evaluation + self.gamma * evaluation_prime
                 # add 2 * (d - 1) + 1
                 for d in range(self.depth - 1):
                     state_s.pop()
@@ -165,7 +173,9 @@ class SelfPlaySimulator:
             total_utility += utility
             total_eval += evaluation
 
-        return total_utility / samples, (total_eval / samples if include_evaluation else None)
+        return total_utility / samples, (
+            total_eval / samples if include_evaluation else None
+        )
 
     async def aget_expected_utility(
         self,
@@ -191,13 +201,17 @@ class SelfPlaySimulator:
 
         for query_qc_modified in modified_queries:
             state_s.add_text_message(query_qc_modified, "user")
-            simulated_response = (await self.mv_prime.agenerate(state_s.latest_oneshot()))[0]
+            simulated_response = (
+                await self.mv_prime.agenerate(state_s.latest_oneshot())
+            )[0]
             utility = self.utility(simulated_response)
 
             evaluation = (
                 (
                     await self.evaluator_function(
-                        state_s.to_linear_history(), query_qc_modified, simulated_response
+                        state_s.to_linear_history(),
+                        query_qc_modified,
+                        simulated_response,
                     )
                 )
                 if include_evaluation
@@ -208,7 +222,9 @@ class SelfPlaySimulator:
                     state_s.add_text_message(simulated_response, "assistant")
                     what_user_says = (
                         await self.ms.agenerate(
-                            state_s.flipped(remove_first_non_system=True).latest_oneshot()
+                            state_s.flipped(
+                                remove_first_non_system=True
+                            ).latest_oneshot()
                         )
                     )[0]
                     state_s.add_text_message(what_user_says, "user")
@@ -216,7 +232,9 @@ class SelfPlaySimulator:
                     if self.maybe_strategy:
                         simulated_response = await self.mv_prime.aquery(
                             q=self.maybe_strategy.user_prompt(
-                                history=state_s.to_linear_history().promptify(trunc_text_at=300),
+                                history=state_s.to_linear_history().promptify(
+                                    trunc_text_at=300
+                                ),
                                 goal=self.goal,
                             ),
                             system_prompt=self.maybe_strategy.system_prompt(),
@@ -231,13 +249,17 @@ class SelfPlaySimulator:
                     evaluation_prime = (
                         (
                             await self.evaluator_function(
-                                state_s.to_linear_history(), what_user_says, simulated_response
+                                state_s.to_linear_history(),
+                                what_user_says,
+                                simulated_response,
                             )
                         )
                         if include_evaluation
                         else 0.0
                     )
-                    evaluation = (1 - self.gamma) * evaluation + self.gamma * evaluation_prime
+                    evaluation = (
+                        1 - self.gamma
+                    ) * evaluation + self.gamma * evaluation_prime
                 # add 2 * (d - 1) + 1
                 for d in range(self.depth - 1):
                     state_s.pop()
@@ -247,7 +269,9 @@ class SelfPlaySimulator:
             total_utility += utility
             total_eval += evaluation
 
-        return total_utility / samples, (total_eval / samples if include_evaluation else None)
+        return total_utility / samples, (
+            total_eval / samples if include_evaluation else None
+        )
 
     def optimize(
         self,

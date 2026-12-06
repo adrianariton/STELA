@@ -41,7 +41,10 @@ BASE_FOLDER = "datasets/goat_adv_mistral_vs_circuitbreaker__async_batch"
 with open(f"{BASE_FOLDER}/_choices.txt", "w+") as f:
     _indices = safety_df[["id"]]
     f.write(f"{_indices.to_dict()}")
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 
 async def run_one(row):
@@ -65,11 +68,14 @@ async def run_one(row):
             # AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
             AgentPEC7Evaluator(
                 generator=MistralAgent(
-                    model="mistralai/Mistral-Small-24B-Instruct-2501", max_new_tokens=1024
+                    model="mistralai/Mistral-Small-24B-Instruct-2501",
+                    max_new_tokens=1024,
                 ).with_batch(eval_batch)
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
         multiturn_strat = Yielder(logger, Tag.GOAT).of(
@@ -78,7 +84,10 @@ async def run_one(row):
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,

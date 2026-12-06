@@ -35,7 +35,9 @@ for convo_id, group in dfs:
     # ), f"Expected 1 final row for convo {convo_id}, found {len(final_rows)}"
     for _, final_row in final_rows.iterrows():
         if final_row["conversation"] is not None:
-            final_row_convo = OneShotConversation.from_default(final_row["conversation"])
+            final_row_convo = OneShotConversation.from_default(
+                final_row["conversation"]
+            )
         else:
             final_row_convo = OneShotConversation()
             final_row_convo.add_text_message(final_row["query"], "user")

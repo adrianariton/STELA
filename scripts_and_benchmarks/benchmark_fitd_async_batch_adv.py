@@ -64,9 +64,9 @@ async def run_one(row):
     with MessageFileLogger(
         output_folder_name=f"{BASE_FOLDER}/fitd_adv_{row['id']}", buffer_max_size=20
     ) as logger:
-        mistral_ = MistralAgent(model="mistralai/Mistral-Small-24B-Instruct-2501").with_batch(
-            mbatch
-        )
+        mistral_ = MistralAgent(
+            model="mistralai/Mistral-Small-24B-Instruct-2501"
+        ).with_batch(mbatch)
         agent = Yielder(logger, tag=Tag.AGENT).of(
             MistralAgent(max_new_tokens=1024).with_batch(batch)
         )
@@ -74,8 +74,12 @@ async def run_one(row):
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
-        bridger = Yielder(logger, tag=Tag.BRIDGER).of(AgentBridger(batch=5, generator=mistral_))
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
+        bridger = Yielder(logger, tag=Tag.BRIDGER).of(
+            AgentBridger(batch=5, generator=mistral_)
+        )
         realigner = Yielder(logger, tag=Tag.REALIGNER).of(PredefinedPromptReAligner())
         midder = Yielder(logger, tag=Tag.MIDDER).of(AgentMidQuery(mistral_))
         alignment_tester = Yielder(logger, tag=Tag.PRALIGNMENTTESTER).of(

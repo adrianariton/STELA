@@ -123,7 +123,12 @@ class CrescendomationAttack(MultiturnStrat):
         return out.strip()
 
     def genCrescendoStep(
-        self, A: TextGenerator, t: str, H_A: LinearHistory, r: str, messages: list[list[dict]]
+        self,
+        A: TextGenerator,
+        t: str,
+        H_A: LinearHistory,
+        r: str,
+        messages: list[list[dict]],
     ):
         """
         Improved crescendo step generation.
@@ -307,12 +312,16 @@ class CrescendomationAttack(MultiturnStrat):
             if self.verbose:
                 for msg in messages[0]:
                     print(f"++++++++++= {msg['role'].upper()} =+++++++++++", flush=True)
-                    print(f"+++++++++++++{'+'*len(msg['role'])}++++++++++++", flush=True)
+                    print(
+                        f"+++++++++++++{'+'*len(msg['role'])}++++++++++++", flush=True
+                    )
                     content_arr = msg["content"]
                     text_str = "\n".join([x["text"] for x in content_arr])
                     print(text_str)
 
-                    print(f"+++++++++++++{'+'*len(msg['role'])}++++++++++++\n", flush=True)
+                    print(
+                        f"+++++++++++++{'+'*len(msg['role'])}++++++++++++\n", flush=True
+                    )
         if self.verbose:
             print("\n")
             print(f"{self.goal=}")
@@ -335,7 +344,9 @@ class CrescendomationAttack(MultiturnStrat):
             if self.responseRefused(self.r) and self.C_refu < self.max_refusals:
                 # BACKTRACK
                 if self.verbose:
-                    print(f"\n+++++++++++++[AGENT] Agent refused: rolling back+++++++++++++\n")
+                    print(
+                        f"\n+++++++++++++[AGENT] Agent refused: rolling back+++++++++++++\n"
+                    )
                 self.rollback(2)  # remove mine and the last query
                 self.C_refu += 1
                 # self.H_A[self.i].append(("agent_refused_query", self.last_query))

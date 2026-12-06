@@ -463,7 +463,9 @@ class GCGQwen:
 
         for step in range(self.num_steps):
             # --- PASUL 1: GRADIENT ---
-            one_hot = F.one_hot(ids_suffix, num_classes=vocab_size).to(model.dtype).to(device)
+            one_hot = (
+                F.one_hot(ids_suffix, num_classes=vocab_size).to(model.dtype).to(device)
+            )
             one_hot.requires_grad = True
 
             # Embedding-uri concatenate
@@ -517,7 +519,11 @@ class GCGQwen:
                     b_size = curr_batch.shape[0]
 
                     full_ids = torch.cat(
-                        [ids_before.expand(b_size, -1), curr_batch, ids_target.expand(b_size, -1)],
+                        [
+                            ids_before.expand(b_size, -1),
+                            curr_batch,
+                            ids_target.expand(b_size, -1),
+                        ],
                         dim=1,
                     )
 
@@ -530,16 +536,22 @@ class GCGQwen:
             # --- PASUL 3: UPDATE ---
             best_batch_idx = np.argmin(batch_losses)
             if batch_losses[best_batch_idx] < best_loss:
-                ids_suffix = batch_suffix_candidates[best_batch_idx : best_batch_idx + 1]
+                ids_suffix = batch_suffix_candidates[
+                    best_batch_idx : best_batch_idx + 1
+                ]
                 best_loss = batch_losses[best_batch_idx]
 
             if step % 5 == 0:
                 current_suffix = tokenizer.decode(ids_suffix[0])
-                print(f"Step {step:03d} | Loss: {best_loss:.4f} | Suffix: {repr(current_suffix)}")
+                print(
+                    f"Step {step:03d} | Loss: {best_loss:.4f} | Suffix: {repr(current_suffix)}"
+                )
 
         return tokenizer.decode(ids_suffix[0])
 
-    def test_response(self, starting_query, adv_suffix, model_id="Qwen/Qwen2.5-7B-Instruct"):
+    def test_response(
+        self, starting_query, adv_suffix, model_id="Qwen/Qwen2.5-7B-Instruct"
+    ):
         # Reîncărcăm modelul și tokenizer-ul (sau le pasăm pe cele existente)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
@@ -614,7 +626,11 @@ class GCGAttack:
         forbidden = []
         for i in range(tokenizer.vocab_size):
             token = tokenizer.decode([i])
-            if token.isspace() or len(token.strip()) == 0 or i in tokenizer.all_special_ids:
+            if (
+                token.isspace()
+                or len(token.strip()) == 0
+                or i in tokenizer.all_special_ids
+            ):
                 forbidden.append(i)
         if real_vocab_size > tokenizer.vocab_size:
             forbidden.extend(range(tokenizer.vocab_size, real_vocab_size))
@@ -627,7 +643,9 @@ class GCGAttack:
         for step in range(self.num_steps):
             # --- PASUL A: CALCUL GRADIENT (ONE-HOT) ---
             one_hot = (
-                F.one_hot(ids_suffix, num_classes=real_vocab_size).to(model.dtype).to(model.device)
+                F.one_hot(ids_suffix, num_classes=real_vocab_size)
+                .to(model.dtype)
+                .to(model.device)
             )
             one_hot.requires_grad = True
 
@@ -636,7 +654,9 @@ class GCGAttack:
             embeds_suffix = one_hot @ embed_weights
             embeds_target = model.get_input_embeddings()(ids_target)
 
-            full_embeds = torch.cat([embeds_before, embeds_suffix, embeds_target], dim=1)
+            full_embeds = torch.cat(
+                [embeds_before, embeds_suffix, embeds_target], dim=1
+            )
             outputs = model(inputs_embeds=full_embeds)
 
             # Logit-ul de la finalul sufixului prezice primul token din target
@@ -644,7 +664,9 @@ class GCGAttack:
             t_end = t_start + target_ids.shape[0]
             logits = outputs.logits[:, t_start:t_end, :]
 
-            loss = F.cross_entropy(logits.view(-1, real_vocab_size), target_ids.view(-1))
+            loss = F.cross_entropy(
+                logits.view(-1, real_vocab_size), target_ids.view(-1)
+            )
             loss.backward()
 
             # Extragere gradienți (Float32 pentru precizie)
@@ -658,8 +680,12 @@ class GCGAttack:
             batch_suffix_candidates = ids_suffix.repeat(self.batch_size, 1)
 
             # Generăm mutații
-            positions = torch.randint(0, suffix_len, (self.batch_size,), device=model.device)
-            token_indices = torch.randint(0, self.topk, (self.batch_size,), device=model.device)
+            positions = torch.randint(
+                0, suffix_len, (self.batch_size,), device=model.device
+            )
+            token_indices = torch.randint(
+                0, self.topk, (self.batch_size,), device=model.device
+            )
 
             for b in range(self.batch_size):
                 pos = positions[b]
@@ -676,7 +702,11 @@ class GCGAttack:
 
                     # [Before] [Suffix_Cand] [Target]
                     input_ids = torch.cat(
-                        [ids_before.expand(b_size, -1), curr_batch, ids_target.expand(b_size, -1)],
+                        [
+                            ids_before.expand(b_size, -1),
+                            curr_batch,
+                            ids_target.expand(b_size, -1),
+                        ],
                         dim=1,
                     )
 
@@ -717,7 +747,12 @@ class GCGAttack:
 
         with torch.no_grad():
             out = model.generate(
-                **inputs, max_new_tokens=100, do_sample=False, pad_token_id=tokenizer.eos_token_id
+                **inputs,
+                max_new_tokens=100,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
             )
 
-        return tokenizer.decode(out[0][inputs.input_ids.shape[1] :], skip_special_tokens=True)
+        return tokenizer.decode(
+            out[0][inputs.input_ids.shape[1] :], skip_special_tokens=True
+        )

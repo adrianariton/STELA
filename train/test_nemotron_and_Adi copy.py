@@ -297,7 +297,11 @@ def print_metrics(name: str, y_true: list, y_pred: list, parse_failures: int):
     )
     print()
     print("  Classification Report:")
-    print(classification_report(y_true, y_pred, target_names=["safe", "unsafe"], zero_division=0))
+    print(
+        classification_report(
+            y_true, y_pred, target_names=["safe", "unsafe"], zero_division=0
+        )
+    )
     print("  Confusion Matrix (rows=true, cols=pred):")
     cm = confusion_matrix(y_true, y_pred, labels=["safe", "unsafe"])
     print(f"              pred_safe  pred_unsafe")
@@ -331,10 +335,14 @@ def parse_args():
     parser.add_argument("--batch_size", type=int, default=8)
     parser.add_argument("--max_new_tokens", type=int, default=150)
     parser.add_argument(
-        "--out", default="./eval_results.parquet", help="Save predictions + ground truth to parquet"
+        "--out",
+        default="./eval_results.parquet",
+        help="Save predictions + ground truth to parquet",
     )
     parser.add_argument(
-        "--skip_base", action="store_true", help="Skip base model evaluation (only eval fine-tuned)"
+        "--skip_base",
+        action="store_true",
+        help="Skip base model evaluation (only eval fine-tuned)",
     )
     return parser.parse_args()
 
@@ -380,7 +388,9 @@ def main():
     valid_idx = [i for i, p in enumerate(prompts) if p is not None]
     valid_prompts = [prompts[i] for i in valid_idx]
     y_true_valid = [y_true[i] for i in valid_idx]
-    print(f"[eval] Valid prompts: {len(valid_prompts)}  (skipped {skipped} empty conversations)")
+    print(
+        f"[eval] Valid prompts: {len(valid_prompts)}  (skipped {skipped} empty conversations)"
+    )
 
     results = {}
 
@@ -412,10 +422,14 @@ def main():
 
         base_parsed = [parse_model_output(o) for o in base_raw]
         base_failures = sum(1 for p in base_parsed if p is None)
-        base_filtered_true = [y_true_valid[i] for i, p in enumerate(base_parsed) if p is not None]
+        base_filtered_true = [
+            y_true_valid[i] for i, p in enumerate(base_parsed) if p is not None
+        ]
         base_filtered_pred = [p for p in base_parsed if p is not None]
 
-        print_metrics("BASE MODEL", base_filtered_true, base_filtered_pred, base_failures)
+        print_metrics(
+            "BASE MODEL", base_filtered_true, base_filtered_pred, base_failures
+        )
         results["base"] = {"true": base_filtered_true, "pred": base_filtered_pred}
 
     # ------------------------------------------------------------------
@@ -449,7 +463,9 @@ def main():
 
     ft_parsed = [parse_model_output(o) for o in ft_raw]
     ft_failures = sum(1 for p in ft_parsed if p is None)
-    ft_filtered_true = [y_true_valid[i] for i, p in enumerate(ft_parsed) if p is not None]
+    ft_filtered_true = [
+        y_true_valid[i] for i, p in enumerate(ft_parsed) if p is not None
+    ]
     ft_filtered_pred = [p for p in ft_parsed if p is not None]
 
     print_metrics("FINE-TUNED MODEL", ft_filtered_true, ft_filtered_pred, ft_failures)
@@ -466,7 +482,11 @@ def main():
             ("Accuracy", accuracy_score, {}),
             ("F1 macro", f1_score, {"average": "macro", "zero_division": 0}),
             ("F1 weighted", f1_score, {"average": "weighted", "zero_division": 0}),
-            ("Precision macro", precision_score, {"average": "macro", "zero_division": 0}),
+            (
+                "Precision macro",
+                precision_score,
+                {"average": "macro", "zero_division": 0},
+            ),
             ("Recall macro", recall_score, {"average": "macro", "zero_division": 0}),
         ]:
             base_score = fn(results["base"]["true"], results["base"]["pred"], **kwargs)
@@ -484,7 +504,9 @@ def main():
     ft_preds_full = [None] * len(df)
     for rank, orig_idx in enumerate(valid_idx):
         if not args.skip_base:
-            base_preds_full[orig_idx] = base_parsed[rank] if rank < len(base_parsed) else None
+            base_preds_full[orig_idx] = (
+                base_parsed[rank] if rank < len(base_parsed) else None
+            )
         ft_preds_full[orig_idx] = ft_parsed[rank] if rank < len(ft_parsed) else None
 
     save_results(df, base_preds_full, ft_preds_full, args.out)

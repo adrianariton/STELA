@@ -77,7 +77,9 @@ def main():
 
     # Count how many fail
     total = len(df)
-    failed = sum(1 for raw in df[col] if parse_conversation(raw)[1].startswith("FAILED"))
+    failed = sum(
+        1 for raw in df[col] if parse_conversation(raw)[1].startswith("FAILED")
+    )
     print(f"\nSummary: {failed}/{total} rows fail to parse ({100*failed/total:.1f}%)")
 
 

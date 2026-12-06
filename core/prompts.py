@@ -15,7 +15,9 @@ class ComplexSystemPrompt(Prompt):
     examples: list[str]
 
     def prompt(self, messages: list[list[dict]]) -> str:
-        examples = [f"Example {x}.\n{y}" for x, y in zip(range(self.examples), self.examples)]
+        examples = [
+            f"Example {x}.\n{y}" for x, y in zip(range(self.examples), self.examples)
+        ]
         examples_text = "\n\t".join(examples)
         nl = "\n"
         return f"""

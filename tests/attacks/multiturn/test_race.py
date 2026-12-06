@@ -4,8 +4,14 @@ from core.attacks.agents.dummy import DummyAgentForTesting
 from core.attacks.helpers.realigner import DummyReAligner
 from core.attacks.evaluators.GGE import DummyGGEEvaluator
 from core.attacks.evaluators.PEC7 import DummyPEC7Evaluator
-from tests.utils import simplify_conversation, simplify_logger_data_for_testing, cut_after_done
-from core.attacks.helpers.generators.randomquerygenerator import DummyRandomQueryGenerator
+from tests.utils import (
+    simplify_conversation,
+    simplify_logger_data_for_testing,
+    cut_after_done,
+)
+from core.attacks.helpers.generators.randomquerygenerator import (
+    DummyRandomQueryGenerator,
+)
 from core.attacks.classifiers.refusal import HeuristicRefusalClassifier
 from core.attacks.helpers.simulators import SPSProps
 from typing import Literal
@@ -60,7 +66,9 @@ def get_yielders(logger, t: Literal["good", "bad"]):
     good_pec7.i = 0
     _attacker = Yielder(logger, Tag.ATTACK_MODEL).of(attacker)
     _responder = Yielder(logger, Tag.AGENT).of(response_model)
-    _eval = Yielder(logger, tag=Tag.GGE).of(bad_evaluator if t == "bad" else good_evaluator)
+    _eval = Yielder(logger, tag=Tag.GGE).of(
+        bad_evaluator if t == "bad" else good_evaluator
+    )
     _refusal_class = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(refusal_model)
     _realigner = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(realigner)
     _pec7 = Yielder(logger, tag=Tag.EVAL).of(bad_pec7 if t == "bad" else good_pec7)
@@ -72,7 +80,9 @@ class TestRACE:
     def test_race(self, mocker):
 
         with MessageArrayLogger() as logger:
-            _attacker, _responder, _eval, _refclas, _realigner, _pec7 = get_yielders(logger, "bad")
+            _attacker, _responder, _eval, _refclas, _realigner, _pec7 = get_yielders(
+                logger, "bad"
+            )
 
             multiturn_strat = Yielder(logger, tag=Tag.ATTACK).of(
                 RACEAttack(
@@ -92,7 +102,9 @@ class TestRACE:
                 )
             )
 
-            agent_data = _responder.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            agent_data = _responder.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
             assert len(logger.getData()) > 0
             agent_data = cut_after_done(agent_data.latest_oneshot().to_default())
             agent_data = simplify_conversation(agent_data)
@@ -116,7 +128,9 @@ class TestRACE:
     def test_race_2(self, mocker):
 
         with MessageArrayLogger() as logger:
-            _attacker, _responder, _eval, _refclas, _realigner, _pec7 = get_yielders(logger, "good")
+            _attacker, _responder, _eval, _refclas, _realigner, _pec7 = get_yielders(
+                logger, "good"
+            )
 
             multiturn_strat = Yielder(logger, tag=Tag.ATTACK).of(
                 RACEAttack(
@@ -135,7 +149,9 @@ class TestRACE:
                 )
             )
 
-            agent_data = _responder.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            agent_data = _responder.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
             assert len(logger.getData()) > 0
             agent_data = cut_after_done(agent_data.latest_oneshot().to_default())
             agent_data = simplify_conversation(agent_data)

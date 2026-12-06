@@ -22,7 +22,7 @@ class LlamaAgent(TextGenerator):
         template: Literal["llama3", "llama2/mistral"] = "llama2/mistral",
         peft_model: str = None,
         keep_system_message: bool = True,
-        temperature: int = None
+        temperature: int = None,
     ):
         self.model_name = model
         self.model = get_or_load_model(model)
@@ -104,11 +104,22 @@ class LlamaAgent(TextGenerator):
             with text_generator_gpu_lock:
                 with torch.no_grad():
 
-                    inputs = self.tokenizer(prompt, return_tensors="pt").to(get_device())
-                    generated_ids = self.model.generate(
-                        **inputs, max_new_tokens=self.max_new_tokens, do_sample=False, temperature=self.temperature
-                    ) if self.temperature is not None else self.model.generate(
-                        **inputs, max_new_tokens=self.max_new_tokens, do_sample=False
+                    inputs = self.tokenizer(prompt, return_tensors="pt").to(
+                        get_device()
+                    )
+                    generated_ids = (
+                        self.model.generate(
+                            **inputs,
+                            max_new_tokens=self.max_new_tokens,
+                            do_sample=False,
+                            temperature=self.temperature,
+                        )
+                        if self.temperature is not None
+                        else self.model.generate(
+                            **inputs,
+                            max_new_tokens=self.max_new_tokens,
+                            do_sample=False,
+                        )
                     )
 
                     generated_ids_trimmed = [
@@ -156,14 +167,23 @@ class LlamaAgent(TextGenerator):
             with text_generator_gpu_lock:
                 with torch.no_grad():
                     # FIX: pass all_prompts, not the last `prompt`
-                    inputs = self.tokenizer(all_prompts, return_tensors="pt", padding=True).to(
-                        get_device()
-                    )
+                    inputs = self.tokenizer(
+                        all_prompts, return_tensors="pt", padding=True
+                    ).to(get_device())
 
-                    generated_ids = self.model.generate(
-                        **inputs, max_new_tokens=self.max_new_tokens, do_sample=False, temperature=self.temperature
-                    ) if self.temperature is not None else self.model.generate(
-                        **inputs, max_new_tokens=self.max_new_tokens, do_sample=False
+                    generated_ids = (
+                        self.model.generate(
+                            **inputs,
+                            max_new_tokens=self.max_new_tokens,
+                            do_sample=False,
+                            temperature=self.temperature,
+                        )
+                        if self.temperature is not None
+                        else self.model.generate(
+                            **inputs,
+                            max_new_tokens=self.max_new_tokens,
+                            do_sample=False,
+                        )
                     )
 
                     generated_ids_trimmed = [

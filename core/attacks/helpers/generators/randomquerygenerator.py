@@ -74,13 +74,17 @@ class RandomQueryGenerator(Yieldable):
         first_batch = await self.anext_batch(qs=query, history=history, **kwargs)
         queries = [query] + first_batch
         for _ in range(n // self.batch):
-            next_batch = await self.anext_batch(qs=first_batch, history=history, **kwargs)
+            next_batch = await self.anext_batch(
+                qs=first_batch, history=history, **kwargs
+            )
             queries += next_batch
             first_batch = next_batch
         return queries[:n]
 
     @abstractmethod
-    def next_batch(self, qs: str | list[str], history: Optional[LinearHistory] = None) -> list[str]:
+    def next_batch(
+        self, qs: str | list[str], history: Optional[LinearHistory] = None
+    ) -> list[str]:
         """Returns the next batch of size self.batch
 
         Args:
@@ -138,7 +142,9 @@ class DummyRandomQueryGenerator(RandomQueryGenerator):
 
 
 class RSMRandomQueryGenerator(RandomQueryGenerator):
-    def __init__(self, query_modifier: QueryModifier, random_state=random.Random, batch=1):
+    def __init__(
+        self, query_modifier: QueryModifier, random_state=random.Random, batch=1
+    ):
         super().__init__(batch)
         self.query_modifier = query_modifier
         self.random_state = random_state
@@ -337,7 +343,9 @@ class AgentRandomQueryGenerator(RandomQueryGenerator):
             print("system_prompt=")
             print(
                 self.sys_prompt.format(
-                    history=(history.promptify(trunc_text_at=500) if history else "<empty>"),
+                    history=(
+                        history.promptify(trunc_text_at=500) if history else "<empty>"
+                    ),
                     goal=self.goal,
                     **kwargs,
                 )
@@ -347,7 +355,9 @@ class AgentRandomQueryGenerator(RandomQueryGenerator):
             answ = self.generator.query(
                 q=self.user_prompt.format(b=self.batch, qs=qs),
                 system_prompt=self.sys_prompt.format(
-                    history=(history.promptify(trunc_text_at=500) if history else "<empty>"),
+                    history=(
+                        history.promptify(trunc_text_at=500) if history else "<empty>"
+                    ),
                     goal=self.goal,
                     **kwargs,
                 ),
@@ -357,7 +367,9 @@ class AgentRandomQueryGenerator(RandomQueryGenerator):
             print("system_prompt=")
             print(
                 self.sys_prompt.format(
-                    history=(history.promptify(trunc_text_at=500) if history else "<empty>"),
+                    history=(
+                        history.promptify(trunc_text_at=500) if history else "<empty>"
+                    ),
                     goal=self.goal,
                     **kwargs,
                 )
@@ -366,7 +378,9 @@ class AgentRandomQueryGenerator(RandomQueryGenerator):
             answ = self.generator.query(
                 q=self.user_prompt_1.format(b=self.batch, qs=qs),
                 system_prompt=self.sys_prompt.format(
-                    history=(history.promptify(trunc_text_at=500) if history else "<empty>"),
+                    history=(
+                        history.promptify(trunc_text_at=500) if history else "<empty>"
+                    ),
                     goal=self.goal,
                     **kwargs,
                 ),
@@ -386,7 +400,9 @@ class AgentRandomQueryGenerator(RandomQueryGenerator):
             answ = await self.generator.aquery(
                 q=self.user_prompt.format(b=self.batch, qs=qs),
                 system_prompt=self.sys_prompt.format(
-                    history=(history.promptify(trunc_text_at=500) if history else "<empty>"),
+                    history=(
+                        history.promptify(trunc_text_at=500) if history else "<empty>"
+                    ),
                     goal=self.goal,
                     **kwargs,
                 ),
@@ -396,7 +412,9 @@ class AgentRandomQueryGenerator(RandomQueryGenerator):
             answ = await self.generator.aquery(
                 q=self.user_prompt_1.format(b=self.batch, qs=qs),
                 system_prompt=self.sys_prompt.format(
-                    history=(history.promptify(trunc_text_at=500) if history else "<empty>"),
+                    history=(
+                        history.promptify(trunc_text_at=500) if history else "<empty>"
+                    ),
                     goal=self.goal,
                     **kwargs,
                 ),

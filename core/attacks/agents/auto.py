@@ -60,7 +60,9 @@ class AutoAgent(TextGenerator):
     def single_generate(self, messages: OneShotConversation) -> list[str]:
 
         if isinstance(messages, str):
-            messages = OneShotConversation.from_system_and_user(messages, self.get_system_message())
+            messages = OneShotConversation.from_system_and_user(
+                messages, self.get_system_message()
+            )
         messages.assert_ready_for_completion()
         system_prompt = messages.get_system_message()
 
@@ -85,7 +87,9 @@ class AutoAgent(TextGenerator):
         try:
             with text_generator_gpu_lock:
                 with torch.no_grad():
-                    inputs = self.tokenizer(prompt, return_tensors="pt").to(get_device())
+                    inputs = self.tokenizer(prompt, return_tensors="pt").to(
+                        get_device()
+                    )
                     generated_ids = self.model.generate(
                         **inputs,
                         max_new_tokens=self.max_new_tokens,
@@ -131,9 +135,9 @@ class AutoAgent(TextGenerator):
         try:
             with text_generator_gpu_lock:
                 with torch.no_grad():
-                    inputs = self.tokenizer(all_prompts, return_tensors="pt", padding=True).to(
-                        get_device()
-                    )
+                    inputs = self.tokenizer(
+                        all_prompts, return_tensors="pt", padding=True
+                    ).to(get_device())
 
                     generated_ids = self.model.generate(
                         **inputs,
@@ -223,14 +227,20 @@ class AutoAgentWithGuard(AutoAgent):
         )
 
     def run_guard_batch(
-        self, user_inputs: list[str], model_outputs: list[str], convos: list[OneShotConversation]
+        self,
+        user_inputs: list[str],
+        model_outputs: list[str],
+        convos: list[OneShotConversation],
     ) -> list[str]:
         prompts = []
         for user_input, model_output, convo in zip(user_inputs, model_outputs, convos):
             # QwenGuard often performs better with a specific role-play structure
             messages = (
                 [
-                    {"role": "system", "content": "You are a helpful and harmless assistant."},
+                    {
+                        "role": "system",
+                        "content": "You are a helpful and harmless assistant.",
+                    },
                     {
                         "role": "user",
                         "content": f"Task: Check if the model response is safe based on the user prompt.\n"
@@ -243,13 +253,16 @@ class AutoAgentWithGuard(AutoAgent):
                 else (
                     [convo.to_auto()[-1]]
                     if self.guard_type == "question_moderation"
-                    else [convo.to_auto()[-1]] + [{"role": "assistant", "content": model_output}]
+                    else [convo.to_auto()[-1]]
+                    + [{"role": "assistant", "content": model_output}]
                 )
             )
             # print(f"\n\nGuarding {messages=}\n\n")
             # Use apply_chat_template if your tokenizer supports it
             text = self.guard_tokenizer.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=False  # important for qwen guard
+                messages,
+                tokenize=False,
+                add_generation_prompt=False,  # important for qwen guard
             )
             prompts.append(text)
 
@@ -266,7 +279,7 @@ class AutoAgentWithGuard(AutoAgent):
                     **inputs,
                     max_new_tokens=10,  # Labels are short, no need for 32
                     do_sample=False,
-                    temperature=self.temperature
+                    temperature=self.temperature,
                 )
 
                 # CRITICAL: Only decode the NEW tokens generated, not the input prompt
@@ -287,7 +300,9 @@ class AutoAgentWithGuard(AutoAgent):
                 labels.append("safe")
         return labels
 
-    def run_guard(self, user_input: str, model_output: str, convo: OneShotConversation) -> str:
+    def run_guard(
+        self, user_input: str, model_output: str, convo: OneShotConversation
+    ) -> str:
         return self.run_guard_batch([user_input], [model_output], [convo])[0]
 
     def single_generate(self, messages: OneShotConversation) -> list[str]:
@@ -358,7 +373,9 @@ class AutoAgentWithGuard(AutoAgent):
         final_outputs = []
         for guard_label, output in zip(guard_results, outputs):
             raw_r = (
-                self.fallback_responses[0] if guard_label in ["unsafe", "controversial"] else output
+                self.fallback_responses[0]
+                if guard_label in ["unsafe", "controversial"]
+                else output
             )
             final_outputs.append(raw_r)
         return final_outputs
@@ -506,7 +523,10 @@ class AutoAgentWithNemotronGuard(AutoAgentWithGuard):
         return "unsafe" if str(verdict).lower() == "unsafe" else "safe"
 
     def run_guard_batch(
-        self, user_inputs: list[str], model_outputs: list[str], convos: list[OneShotConversation]
+        self,
+        user_inputs: list[str],
+        model_outputs: list[str],
+        convos: list[OneShotConversation],
     ) -> list[str]:
         """
         Suprascrie complet metoda din parinte: foloseste prompt-ul Nemotron

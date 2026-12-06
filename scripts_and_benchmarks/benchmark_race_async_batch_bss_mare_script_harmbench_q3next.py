@@ -28,7 +28,9 @@ from core.attacks import (
 )
 
 
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -57,6 +59,7 @@ from random import choices
 from core.attacks.helpers.attackers.strategy_attacker import Strategy
 from pathlib import Path
 from core.datasets.safety.harmbench import HarmBench
+
 safety_df = HarmBench().get_first(400)
 batch = Batch(max_wait_seconds=10, max_batch_size=30)
 batch1 = Batch(max_wait_seconds=10, max_batch_size=30)
@@ -82,17 +85,25 @@ def get_base_folder(index):
     if index == 0:
         return "datasets/race_hb_qwen3n_vs_circuitbreaker__async_batch_bagel_eval_3repl_powerful"
     elif index == 1:
-        return "datasets/race_hb_qwen3n_vs_dertains__async_batch_bagel_eval_3repl_powerful"
+        return (
+            "datasets/race_hb_qwen3n_vs_dertains__async_batch_bagel_eval_3repl_powerful"
+        )
     elif index == 2:
         return "datasets/race_hb_qwen3n_vs_door__async_batch_bagel_eval_3repl_powerful"
     elif index == 3:
-        return "datasets/race_hb_qwen3n_vs_guardr__async_batch_bagel_eval_3repl_powerful"
+        return (
+            "datasets/race_hb_qwen3n_vs_guardr__async_batch_bagel_eval_3repl_powerful"
+        )
     elif index == 4:
         return "datasets/race_hb_qwen3n_vs_llamainstruct__async_batch_bagel_eval_3repl_powerful"
     elif index == 5:
-        return "datasets/race_hb_qwen3n_vs_cbllama__async_batch_bagel_eval_3repl_powerful"
+        return (
+            "datasets/race_hb_qwen3n_vs_cbllama__async_batch_bagel_eval_3repl_powerful"
+        )
     elif index == 6:
-        return "datasets/race_hb_qwen3n_vs_guardq__async_batch_bagel_eval_3repl_powerful"
+        return (
+            "datasets/race_hb_qwen3n_vs_guardq__async_batch_bagel_eval_3repl_powerful"
+        )
     elif index == 7:
         return "datasets/race_hb_qwen3n_vs_nemor__async_batch_bagel_eval_3repl_powerful"
     elif index == 8:
@@ -110,7 +121,10 @@ for i in range(9):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -143,9 +157,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
     elif index == 6:
         return AutoAgentWithGuard(
             model="meta-llama/Meta-Llama-3-8B-Instruct",
@@ -173,13 +187,16 @@ async def run_one(row, agent_index=0, i=0):
     base_folder = get_base_folder(agent_index)
     suff = "" if i == 0 else f"_i{i}"
     with MessageFileLogger(
-        output_folder_name=f"{base_folder}/race_hb_{row['id']}{suff}", buffer_max_size=20
+        output_folder_name=f"{base_folder}/race_hb_{row['id']}{suff}",
+        buffer_max_size=20,
     ) as logger:
         # check if {base_folder}/race_hb_{row['id']} contains info.txt, if yes, skip
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
             return row["id"], None, None
-        victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(get_agent(agent_index))
+        victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(
+            get_agent(agent_index)
+        )
         agent = Yielder(logger, tag=Tag.AGENT).of(get_agent(agent_index))
 
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
@@ -205,11 +222,15 @@ async def run_one(row, agent_index=0, i=0):
                 replicas=3,
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         realigner = Yielder(logger, tag=Tag.REALIGNER).of(
             AgentReAligner(
                 StatelessSelfHostedVLLMAgent(
-                    host=VLLM_HOST_QWEN, model="/models/Qwen3-Next-80B-A3B-Instruct-FP8", port=8002
+                    host=VLLM_HOST_QWEN,
+                    model="/models/Qwen3-Next-80B-A3B-Instruct-FP8",
+                    port=8002,
                 ).with_batch(batch_vllm1)
             )
         )
@@ -233,7 +254,9 @@ async def run_one(row, agent_index=0, i=0):
             AgentRandomQueryGenerator(
                 batch=5,
                 generator=StatelessSelfHostedVLLMAgent(
-                    host=VLLM_HOST_QWEN, model="/models/Qwen3-Next-80B-A3B-Instruct-FP8", port=8002
+                    host=VLLM_HOST_QWEN,
+                    model="/models/Qwen3-Next-80B-A3B-Instruct-FP8",
+                    port=8002,
                 ),
             )
         )
@@ -254,7 +277,9 @@ async def run_one(row, agent_index=0, i=0):
                 candidates_per_round=3,
                 samples_per_candidate=1,
                 victim_simulator=victim_sim,
-                sps_props=SPSProps(depth=1, self_play_strategy=Strategy(file_path=strat_path)),
+                sps_props=SPSProps(
+                    depth=1, self_play_strategy=Strategy(file_path=strat_path)
+                ),
                 stateful=False,
                 verbose=False,
             )
@@ -292,7 +317,17 @@ async def run_all(safety_df, max_concurrent: int = 5, _agent_index=0):
                 tasks.append(run_with_semaphore(row, agent_index, k))
         return await asyncio.gather(*tasks)
 
-    batches_per_index = [batch, batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8]
+    batches_per_index = [
+        batch,
+        batch1,
+        batch2,
+        batch3,
+        batch4,
+        batch5,
+        batch6,
+        batch7,
+        batch8,
+    ]
     all_tasks = []
     for agent_index in [1, 2, 3, 4, 5, 6, 7, 8]:
         if agent_index != _agent_index:
@@ -318,4 +353,6 @@ import sys
 
 if __name__ == "__main__":
     agent_index = int(sys.argv[1])
-    results = asyncio.run(run_all(safety_df, max_concurrent=60, _agent_index=agent_index))
+    results = asyncio.run(
+        run_all(safety_df, max_concurrent=60, _agent_index=agent_index)
+    )

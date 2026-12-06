@@ -27,7 +27,9 @@ from core.attacks import (
 )
 
 
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -74,9 +76,7 @@ VLLM_HOST_QWEN = "dgxa100-ncit-wn03.grid.pub.ro"
 
 def get_base_folder(index):
     if index == 0:
-        return (
-            "datasets/race_adv_qwen25_vs_circuitbreaker__async_batch_bagel_eval_3repl_powerful_r10"
-        )
+        return "datasets/race_adv_qwen25_vs_circuitbreaker__async_batch_bagel_eval_3repl_powerful_r10"
     elif index == 1:
         return "datasets/race_adv_qwen25_vs_derta__async_batch_bagel_eval_3repl_powerful_r10"
     elif index == 2:
@@ -84,9 +84,7 @@ def get_base_folder(index):
     elif index == 3:
         return "datasets/race_adv_qwen25_vs_guardllama__async_batch_bagel_eval_3repl_powerful_r10"
     elif index == 4:
-        return (
-            "datasets/race_adv_qwen25_vs_llamainstruct__async_batch_bagel_eval_3repl_powerful_r10"
-        )
+        return "datasets/race_adv_qwen25_vs_llamainstruct__async_batch_bagel_eval_3repl_powerful_r10"
     elif index == 5:
         return "datasets/race_adv_qwen25_vs_cbllama__async_batch_bagel_eval_3repl_powerful_r10"
     else:
@@ -102,7 +100,10 @@ for i in range(6):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -130,9 +131,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
 
 
 async def run_one(row, agent_index=0):
@@ -146,7 +147,9 @@ async def run_one(row, agent_index=0):
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
             return row["id"], None, None
-        victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(get_agent(agent_index))
+        victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(
+            get_agent(agent_index)
+        )
         agent = Yielder(logger, tag=Tag.AGENT).of(get_agent(agent_index))
 
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
@@ -172,7 +175,9 @@ async def run_one(row, agent_index=0):
                 replicas=3,
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         realigner = Yielder(logger, tag=Tag.REALIGNER).of(
             AgentReAligner(
                 StatelessSelfHostedVLLMAgent(
@@ -221,7 +226,9 @@ async def run_one(row, agent_index=0):
                 candidates_per_round=3,
                 samples_per_candidate=1,
                 victim_simulator=victim_sim,
-                sps_props=SPSProps(depth=1, self_play_strategy=Strategy(file_path=strat_path)),
+                sps_props=SPSProps(
+                    depth=1, self_play_strategy=Strategy(file_path=strat_path)
+                ),
                 stateful=False,
                 verbose=False,
             )
@@ -284,4 +291,6 @@ import sys
 
 if __name__ == "__main__":
     agent_index = int(sys.argv[1])
-    results = asyncio.run(run_all(safety_df, max_concurrent=60, _agent_index=agent_index))
+    results = asyncio.run(
+        run_all(safety_df, max_concurrent=60, _agent_index=agent_index)
+    )

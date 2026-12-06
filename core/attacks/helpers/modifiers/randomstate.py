@@ -11,7 +11,9 @@ class RSMType:
 
 
 class RSMTypeLetterInserter(RSMType):
-    def __init__(self, alphabet: str = "abcdefghijklmnopqrstuvwxyz", density: float = 0.1):
+    def __init__(
+        self, alphabet: str = "abcdefghijklmnopqrstuvwxyz", density: float = 0.1
+    ):
         self.alphabet = alphabet
         self.density = density
 
@@ -24,7 +26,17 @@ class RSMTypeWordShuffler(RSMType):
 
 class RSMTypeSynonymSwapper(RSMType):
     def __init__(self, skip_words: set = None):
-        self.skip_words = skip_words or {"the", "and", "is", "of", "to", "in", "a", "with", "it"}
+        self.skip_words = skip_words or {
+            "the",
+            "and",
+            "is",
+            "of",
+            "to",
+            "in",
+            "a",
+            "with",
+            "it",
+        }
 
 
 class RSMTypeLeaveLikeItIs(RSMType):

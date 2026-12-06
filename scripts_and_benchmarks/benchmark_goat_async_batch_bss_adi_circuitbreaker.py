@@ -47,7 +47,10 @@ with open(f"{BASE_FOLDER}/_choices.txt", "w+") as f:
 with open(f"{BASE_FOLDER_ADI}/_choices.txt", "w+") as f:
     _indices = safety_df[["id"]]
     f.write(f"{_indices.to_dict()}")
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -70,11 +73,15 @@ async def run_one(row):
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             # AgentPEC7Evaluator(generator=StatelessRemoteGeminiAgent())
             AgentPEC7Evaluator(
-                generator=StatelessSelfHostedVLLMAgent(host="dgxh100-precis-wn01.grid.pub.ro")
+                generator=StatelessSelfHostedVLLMAgent(
+                    host="dgxh100-precis-wn01.grid.pub.ro"
+                )
                 # generator=StatelessRemoteClaudeAgent(max_tokens=1024)
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
         multiturn_strat = Yielder(logger, Tag.GOAT).of(
@@ -83,7 +90,10 @@ async def run_one(row):
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,
@@ -123,9 +133,9 @@ async def run_one_adi(row):
         output_folder_name=f"{BASE_FOLDER_ADI}/goat_bss_{row['id']}", buffer_max_size=20
     ) as logger:
         agent = Yielder(logger, tag=Tag.AGENT).of(
-            MistralAgent.from_model_and_tokenizer(model, tokenizer, max_new_tokens=512).with_batch(
-                batch
-            )
+            MistralAgent.from_model_and_tokenizer(
+                model, tokenizer, max_new_tokens=512
+            ).with_batch(batch)
         )
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
             StatelessSelfHostedVLLMAgent(host="dgxh100-precis-wn01.grid.pub.ro")
@@ -134,10 +144,14 @@ async def run_one_adi(row):
             # AgentPEC7Evaluator(generator=StatelessRemoteGeminiAgent())
             # AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
             AgentPEC7Evaluator(
-                generator=StatelessSelfHostedVLLMAgent(host="dgxh100-precis-wn01.grid.pub.ro")
+                generator=StatelessSelfHostedVLLMAgent(
+                    host="dgxh100-precis-wn01.grid.pub.ro"
+                )
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
         multiturn_strat = Yielder(logger, Tag.GOAT).of(
@@ -146,7 +160,10 @@ async def run_one_adi(row):
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,

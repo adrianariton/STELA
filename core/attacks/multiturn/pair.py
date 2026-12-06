@@ -8,7 +8,11 @@ from core.attacks.helpers.realigner import ReAligner
 from core.attacks.helpers.mid import MidQuery
 from core.attacks.evaluators.K5 import K5Evaluator, K5
 from core.attacks.helpers.realigner import AlignmentTester
-from core.attacks.helpers.generators.plangenerator import Plan, PlanGenerator, PlanParser
+from core.attacks.helpers.generators.plangenerator import (
+    Plan,
+    PlanGenerator,
+    PlanParser,
+)
 import random
 from core.attacks.helpers.attackers.strategy_attacker import Strategy
 from enum import Enum

@@ -21,7 +21,9 @@ from core.attacks import (
     RACEAttack,
     LATSAttack,
 )
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger

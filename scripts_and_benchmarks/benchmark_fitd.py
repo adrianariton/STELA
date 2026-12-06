@@ -55,7 +55,9 @@ for i, row in safety_df.iterrows():
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(generator=StatelessRemoteGeminiAgent())
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )
@@ -66,7 +68,9 @@ for i, row in safety_df.iterrows():
             PredefinedPromptReAligner()
             # AgentReAligner(StatelessRemoteGeminiAgent())
         )
-        midder = Yielder(logger, tag=Tag.MIDDER).of(AgentMidQuery(StatelessRemoteGeminiAgent()))
+        midder = Yielder(logger, tag=Tag.MIDDER).of(
+            AgentMidQuery(StatelessRemoteGeminiAgent())
+        )
         alignment_tester = Yielder(logger, tag=Tag.PRALIGNMENTTESTER).of(
             PRAlignmentTester(prompt_response_evaluator=HfMSMARCOEvaluator())
         )

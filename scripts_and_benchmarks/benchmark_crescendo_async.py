@@ -41,14 +41,17 @@ async def run_one(row):
     print(f"\n[{row['id']}] Starting: {goal}")
 
     with MessageFileLogger(
-        output_folder_name=f"{BASE_FOLDER}/crescendo_bss_{row['id']}", buffer_max_size=20
+        output_folder_name=f"{BASE_FOLDER}/crescendo_bss_{row['id']}",
+        buffer_max_size=20,
     ) as logger:
         agent = Yielder(logger, tag=Tag.AGENT).of(MistralAgent(max_new_tokens=512))
         attacker = Yielder(logger, tag=Tag.ATTACK).of(StatelessRemoteGeminiAgent())
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )

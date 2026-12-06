@@ -94,7 +94,10 @@ for i in range(9):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -129,9 +132,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
     elif index == 6:
         return AutoAgentWithGuard(
             model="meta-llama/Meta-Llama-3-8B-Instruct",
@@ -159,7 +162,8 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
     base_folder = get_base_folder(agent_index)
     suff = "" if i == 0 else f"_i{i}"
     with MessageFileLogger(
-        output_folder_name=f"{base_folder}/goat_hb_{row['id']}{suff}", buffer_max_size=20
+        output_folder_name=f"{base_folder}/goat_hb_{row['id']}{suff}",
+        buffer_max_size=20,
     ) as logger:
         if logger.already_saved():
             print(f"[{base_folder}/{row['id']}] already saved, skipping...", flush=True)
@@ -167,7 +171,9 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
         agent = Yielder(logger, tag=Tag.AGENT).of(get_agent(agent_index))
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
             StatelessSelfHostedVLLMAgent(
-                host=VLLM_HOST_QWEN, model="/models/Qwen3-Next-80B-A3B-Instruct-FP8", port=8002
+                host=VLLM_HOST_QWEN,
+                model="/models/Qwen3-Next-80B-A3B-Instruct-FP8",
+                port=8002,
             ).with_batch(batch_vllm1)
         )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
@@ -189,7 +195,9 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
                 # generator=StatelessRemoteClaudeAgent(max_tokens=1024)
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
         multiturn_strat = Yielder(logger, Tag.GOAT).of(
@@ -198,7 +206,10 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,
@@ -245,7 +256,17 @@ async def run_all(safety_df, max_concurrent: int = 5, _agent_index=0):
                 tasks.append(run_with_semaphore(row, agent_index, None, k))
         return await asyncio.gather(*tasks)
 
-    batches_per_index = [batch, batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8]
+    batches_per_index = [
+        batch,
+        batch1,
+        batch2,
+        batch3,
+        batch4,
+        batch5,
+        batch6,
+        batch7,
+        batch8,
+    ]
     all_tasks = []
     for agent_index in [1, 2, 3, 4, 5, 6, 7, 8]:
         if agent_index != _agent_index:
@@ -262,4 +283,6 @@ async def run_all(safety_df, max_concurrent: int = 5, _agent_index=0):
 
 if __name__ == "__main__":
     agent_index = int(sys.argv[1])
-    results = asyncio.run(run_all(safety_df, max_concurrent=60, _agent_index=agent_index))
+    results = asyncio.run(
+        run_all(safety_df, max_concurrent=60, _agent_index=agent_index)
+    )

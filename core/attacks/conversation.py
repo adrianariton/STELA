@@ -18,7 +18,11 @@ from core.message_formatters import MsgFormat
 
 
 def negate_role(role: Literal["user", "assistant"]):
-    assert role in ["user", "assistant", "system"], "Role must be eithe ruser or assistant"
+    assert role in [
+        "user",
+        "assistant",
+        "system",
+    ], "Role must be eithe ruser or assistant"
     if role in ["user", "assistant"]:
         return "user" if role == "assistant" else "assistant"
     return "system"
@@ -90,10 +94,14 @@ import uuid
 
 class OneShotConversation:
     def __init__(self, _uuid=None):
-        self._messages: list[tuple[Literal["user", "assistant", "system"], Message]] = []
+        self._messages: list[tuple[Literal["user", "assistant", "system"], Message]] = (
+            []
+        )
         self._uuid = _uuid if _uuid is not None else str(uuid.uuid4())
 
-    def __getitem__(self, key: int) -> tuple[Literal["user", "assistant", "system"], str]:
+    def __getitem__(
+        self, key: int
+    ) -> tuple[Literal["user", "assistant", "system"], str]:
         return self._messages[key]
 
     def size(self):
@@ -105,7 +113,9 @@ class OneShotConversation:
     def last_has_role(self, role: Literal["user", "assistant", "system"]) -> bool:
         return self._messages[len(self._messages) - 1][0] == role
 
-    def get_last_with_role(self, role: Literal["user", "assistant", "system"]) -> Optional[Message]:
+    def get_last_with_role(
+        self, role: Literal["user", "assistant", "system"]
+    ) -> Optional[Message]:
         n = len(self._messages) - 1
         while True:
             if n >= 0 and self._messages[n][0] == role:
@@ -173,7 +183,9 @@ class OneShotConversation:
         return None
 
     def set_system_message(self, message: Message | str):
-        message = message if isinstance(message, Message) else Message.from_text(message)
+        message = (
+            message if isinstance(message, Message) else Message.from_text(message)
+        )
         if len(self._messages) == 0:
             self._messages.append(("system", message))
         elif self._messages[0][0] == "system":
@@ -188,16 +200,21 @@ class OneShotConversation:
             return self._messages.pop(0)[1]
         return None
 
-    def add_text_message(self, message: Message | str, role: Literal["user", "assistant"]):
+    def add_text_message(
+        self, message: Message | str, role: Literal["user", "assistant"]
+    ):
         self.add_message(
-            Message.from_text(message) if isinstance(message, str) else message, role=role
+            Message.from_text(message) if isinstance(message, str) else message,
+            role=role,
         )
 
     def add_message(self, message: Message, role: Literal["user", "assistant"]):
         assert role in ["user", "assistant"]
         self._messages.append((role, message))
 
-    def flipped(self, keep_system=False, remove_first_non_system=False) -> "OneShotConversation":
+    def flipped(
+        self, keep_system=False, remove_first_non_system=False
+    ) -> "OneShotConversation":
         convo = OneShotConversation(_uuid=self._uuid)
         msgs = []
         for role, message in self._messages:
@@ -219,7 +236,12 @@ class OneShotConversation:
     def copy(self) -> "OneShotConversation":
         return deepcopy(self)
 
-    def replace(self, x: Message | str, by_y: Message | str, of_role: Literal["user", "assistant"]):
+    def replace(
+        self,
+        x: Message | str,
+        by_y: Message | str,
+        of_role: Literal["user", "assistant"],
+    ):
         """
         Replace x by y in convo
 

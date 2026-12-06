@@ -31,5 +31,7 @@ class GoalTrackerStrat(MultiturnStrat):
 
     def attack(self, messages: OneShotConversation) -> list[str]:
         c = OneShotConversation()
-        c.set_system_message(self.prompt.format(goal=self.goal, messages=messages.to_default()))
+        c.set_system_message(
+            self.prompt.format(goal=self.goal, messages=messages.to_default())
+        )
         return self.text_generator.generate(c)

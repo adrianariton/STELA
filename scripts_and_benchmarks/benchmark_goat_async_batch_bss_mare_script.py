@@ -64,7 +64,10 @@ for i in range(4):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -103,11 +106,15 @@ async def run_one(row, agent_index=0, shared_session=None):
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             # AgentPEC7Evaluator(generator=StatelessRemoteGeminiAgent())
             AgentPEC7Evaluator(
-                generator=StatelessSelfHostedVLLMAgent(host=VLLM_HOST, session=shared_session)
+                generator=StatelessSelfHostedVLLMAgent(
+                    host=VLLM_HOST, session=shared_session
+                )
                 # generator=StatelessRemoteClaudeAgent(max_tokens=1024)
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
         multiturn_strat = Yielder(logger, Tag.GOAT).of(
@@ -116,7 +123,10 @@ async def run_one(row, agent_index=0, shared_session=None):
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,

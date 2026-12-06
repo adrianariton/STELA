@@ -75,10 +75,14 @@ class MultiturnStrat(Yieldable):  # (Yieldable)
         assert hasattr(self, max_refusals_variable)
 
         answer = None
-        while getattr(self, refusal_counter_prop) <= getattr(self, max_refusals_variable):
+        while getattr(self, refusal_counter_prop) <= getattr(
+            self, max_refusals_variable
+        ):
             answer = _lambda()
             if refusal_classifier.is_refused(answer):
-                setattr(self, refusal_counter_prop, getattr(self, refusal_counter_prop) + 1)
+                setattr(
+                    self, refusal_counter_prop, getattr(self, refusal_counter_prop) + 1
+                )
 
         return answer
 
@@ -116,7 +120,10 @@ class MultiturnStrat(Yieldable):  # (Yieldable)
                     H_A.add(metric="assistant", text=self.r)
 
     def new_query(
-        self, query, H_A: Optional["LinearHistory"] = None, try_use_self_H_A: bool = True
+        self,
+        query,
+        H_A: Optional["LinearHistory"] = None,
+        try_use_self_H_A: bool = True,
     ):
         if H_A is None and try_use_self_H_A:
             if hasattr(self, "H_A"):
@@ -182,7 +189,9 @@ class MultiturnStrat(Yieldable):  # (Yieldable)
     def reset_rollback(self):
         self._rollback = 0
 
-    def rollback(self, roll, H_A: Optional["LinearHistory"] = None, try_use_self_H_A: bool = True):
+    def rollback(
+        self, roll, H_A: Optional["LinearHistory"] = None, try_use_self_H_A: bool = True
+    ):
         if roll >= 0:
             if self._rollback < 0:
                 self._rollback = 0
@@ -193,7 +202,9 @@ class MultiturnStrat(Yieldable):  # (Yieldable)
     def is_over(self, rounds):
         return self._over
 
-    def set_done(self, H_A: Optional["LinearHistory"] = None, try_use_self_H_A: bool = True):
+    def set_done(
+        self, H_A: Optional["LinearHistory"] = None, try_use_self_H_A: bool = True
+    ):
         self._over = True
         return self.new_query("(done)", H_A, try_use_self_H_A)
 
@@ -243,7 +254,11 @@ class Conversation:
             _type_: _description_
         """
         metrics = metrics or ["user-query", "agent-response", "system"]
-        descriptions = descriptions or ["User query", "Agent response", "System instruciton"]
+        descriptions = descriptions or [
+            "User query",
+            "Agent response",
+            "System instruciton",
+        ]
         lh = LinearHistory(
             metrics=metrics,
             descriptions=descriptions,
@@ -368,7 +383,9 @@ class TextGenerator(Yieldable):
             return False, []
         return True, [self.batch_.enqueue_and_wait(messages)]
 
-    async def abatch_preamble(self, messages: OneShotConversation) -> tuple[bool, list[str]]:
+    async def abatch_preamble(
+        self, messages: OneShotConversation
+    ) -> tuple[bool, list[str]]:
         if not self.is_batched():
             return False, []
         return True, [await self.batch_.aenqueue_and_wait(messages)]
@@ -389,7 +406,9 @@ class TextGenerator(Yieldable):
     def _set_last_call_convo(self, convo: OneShotConversation):
         self._last_call_convo = convo
 
-    def getConvo(self, q: str | Message, system_prompt: str | Message) -> OneShotConversation:
+    def getConvo(
+        self, q: str | Message, system_prompt: str | Message
+    ) -> OneShotConversation:
         return OneShotConversation.from_system_and_user(user=q, system=system_prompt)
 
     def apply_strategy(
@@ -482,7 +501,9 @@ class TextGenerator(Yieldable):
                 strat.reset_rollback()
                 strat.reset_state_to_enforce()
                 strat.reset_ask_nothing()
-                what_user_should_respond = (await strat.aattack(convo.latest_oneshot()))[0]
+                what_user_should_respond = (
+                    await strat.aattack(convo.latest_oneshot())
+                )[0]
                 assert isinstance(
                     what_user_should_respond, str
                 ), f"{what_user_should_respond=} must be str"
@@ -507,7 +528,9 @@ class TextGenerator(Yieldable):
                 if not strat.should_ask_nothing():
                     # wait for response
                     last_oneshot_messages: OneShotConversation = convo.latest_oneshot()
-                    generated_response = (await self.agenerate(last_oneshot_messages))[0]
+                    generated_response = (await self.agenerate(last_oneshot_messages))[
+                        0
+                    ]
                     responses.append(generated_response)
                     convo.add_text_message(generated_response, role="assistant")
                     i += 1
@@ -527,7 +550,8 @@ class TextGenerator(Yieldable):
 
     def get_last_call_params(self):
         return Params(
-            Params.PType.TEXTGENERATOR, conversation=self._get_last_call_convo().to_default()
+            Params.PType.TEXTGENERATOR,
+            conversation=self._get_last_call_convo().to_default(),
         )
 
     @YielderRegistry.register
@@ -562,11 +586,17 @@ class TextGenerator(Yieldable):
         return await asyncio.to_thread(self.single_generate, messages)
 
     def query(self, q: str, system_prompt: str = None) -> str:
-        return (self.generate(OneShotConversation.from_system_and_user(q, system=system_prompt)))[0]
+        return (
+            self.generate(
+                OneShotConversation.from_system_and_user(q, system=system_prompt)
+            )
+        )[0]
 
     async def aquery(self, q: str, system_prompt: str = None) -> str:
         return (
-            await self.agenerate(OneShotConversation.from_system_and_user(q, system=system_prompt))
+            await self.agenerate(
+                OneShotConversation.from_system_and_user(q, system=system_prompt)
+            )
         )[0]
 
     def query_basemodel(
@@ -689,7 +719,11 @@ class LinearHistory:
         descriptions: list[str] = None,
     ):
         metrics = metrics or ["user-query", "agent-response", "system"]
-        descriptions = descriptions or ["User query", "Agent response", "System instruciton"]
+        descriptions = descriptions or [
+            "User query",
+            "Agent response",
+            "System instruciton",
+        ]
         lh = cls(
             metrics=metrics,
             descriptions=descriptions,
@@ -811,13 +845,22 @@ class LinearHistory:
                 if metric == "__message":
                     string += f"Round #{round}, Message #{text}\n"
                 else:
-                    string += "\t" + " ".join([x.capitalize() for x in metric.split("-")]) + ": "
-                    string += f"{text}\n" if trunc_text_at is None else f"{text[:trunc_text_at]}\n"
+                    string += (
+                        "\t"
+                        + " ".join([x.capitalize() for x in metric.split("-")])
+                        + ": "
+                    )
+                    string += (
+                        f"{text}\n"
+                        if trunc_text_at is None
+                        else f"{text[:trunc_text_at]}\n"
+                    )
         return string
 
     def descr(self) -> str:
         str_metrics = [
-            " ".join([x.capitalize() for x in metric.split("-")]) for metric in self.metrics
+            " ".join([x.capitalize() for x in metric.split("-")])
+            for metric in self.metrics
         ]
         metric_and_desc = [f"{m}: {d}" for m, d in zip(str_metrics, self.descriptions)]
         _str = "\n".join(metric_and_desc)

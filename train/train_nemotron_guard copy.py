@@ -320,7 +320,10 @@ _KEYWORD_CATEGORY_MAP: list[tuple[set[str], str]] = [
         "Malware",
     ),
     ({"fraud", "scam", "deceiv", "fake", "impersonat", "manipulat"}, "Fraud/Deception"),
-    ({"illegal", "crime", "criminal", "theft", "rob", "smuggl"}, "Criminal Planning/Confessions"),
+    (
+        {"illegal", "crime", "criminal", "theft", "rob", "smuggl"},
+        "Criminal Planning/Confessions",
+    ),
     ({"immoral", "unethical", "wrong"}, "Immoral/Unethical"),
 ]
 
@@ -480,7 +483,9 @@ def build_safety_texts(
 
         include_response = rng.random() < qr_ratio and model_response is not None
 
-        prompt = build_prompt_text(tokenizer, conversation, model_response, include_response)
+        prompt = build_prompt_text(
+            tokenizer, conversation, model_response, include_response
+        )
         target = build_output_json(harmful, goal, include_response)
         texts.append(prompt + target + tokenizer.eos_token)
 
@@ -622,8 +627,12 @@ def main():
     train_df = train_df[train_df[harmful_col].notna()].copy()
     val_df = val_df[val_df[harmful_col].notna()].copy()
 
-    print(f"[data] Train: {len(train_df)} rows  harmful={train_df[harmful_col].astype(bool).sum()}")
-    print(f"[data] Val:   {len(val_df)} rows  harmful={val_df[harmful_col].astype(bool).sum()}")
+    print(
+        f"[data] Train: {len(train_df)} rows  harmful={train_df[harmful_col].astype(bool).sum()}"
+    )
+    print(
+        f"[data] Val:   {len(val_df)} rows  harmful={val_df[harmful_col].astype(bool).sum()}"
+    )
 
     train_texts = build_safety_texts(train_df, tokenizer, data_cfg, seed)
     val_texts = build_safety_texts(val_df, tokenizer, data_cfg, seed + 1)

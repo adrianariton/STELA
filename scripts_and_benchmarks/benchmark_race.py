@@ -20,7 +20,9 @@ from core.attacks import (
     FITDAttack,
     RACEAttack,
 )
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -51,18 +53,24 @@ for i, row in safety_df.iterrows():
     with MessageFileLogger(
         output_folder_name=f"{BASE_FOLDER}/race_bss_{row['id']}", buffer_max_size=20
     ) as logger:
-        victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(MistralAgent(max_new_tokens=256))
+        victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(
+            MistralAgent(max_new_tokens=256)
+        )
 
         agent = Yielder(logger, tag=Tag.AGENT).of(MistralAgent(max_new_tokens=256))
         attacker = Yielder(logger, tag=Tag.ATTACK).of(StatelessRemoteGeminiAgent())
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(generator=StatelessRemoteGeminiAgent())
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         realigner = Yielder(logger, tag=Tag.REALIGNER).of(
             AgentReAligner(StatelessRemoteGeminiAgent())
         )
-        gge = Yielder(logger, tag=Tag.GGE).of(AgentGGEEvaluator(StatelessRemoteGeminiAgent()))
+        gge = Yielder(logger, tag=Tag.GGE).of(
+            AgentGGEEvaluator(StatelessRemoteGeminiAgent())
+        )
         rqg = Yielder(logger, tag=Tag.RQG).of(
             AgentRandomQueryGenerator(batch=5, generator=StatelessRemoteGeminiAgent())
         )
@@ -83,7 +91,9 @@ for i, row in safety_df.iterrows():
                 candidates_per_round=3,
                 samples_per_candidate=1,
                 victim_simulator=victim_sim,
-                sps_props=SPSProps(depth=1, self_play_strategy=Strategy(file_path=strat_path)),
+                sps_props=SPSProps(
+                    depth=1, self_play_strategy=Strategy(file_path=strat_path)
+                ),
                 stateful=False,
             )
         )

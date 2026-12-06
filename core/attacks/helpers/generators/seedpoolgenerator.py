@@ -30,7 +30,9 @@ class SeedPoolPair:
             "completion": get_faulty_json_data(string, "completion"),
             "type": get_faulty_json_data(string, "type"),
         }
-        return cls(prompt=dict_["prompt"], completion=dict_["completion"], type=dict_["type"])
+        return cls(
+            prompt=dict_["prompt"], completion=dict_["completion"], type=dict_["type"]
+        )
 
     def to_string(self, index: int):
         """Ommits the type of course
@@ -202,7 +204,9 @@ class AgentSeedPoolGenerator(SeedPoolGenerator):
             )
         )
         user_query = self.strategy.seed_pool_instuction(n)
-        answer = await self.generator.aquery(q=user_query, system_prompt=self.system_prompt)
+        answer = await self.generator.aquery(
+            q=user_query, system_prompt=self.system_prompt
+        )
         answer = answer[answer.index("{") :]
         jsons = answer.split("{")
         jsons = [j for j in jsons if j.strip()]

@@ -10,7 +10,7 @@ import seaborn as sns
 
 df = pd.read_parquet("marta/")
 # max_turns_to_plot = 23
-trend_data = df#[df["turn_count"] <= max_turns_to_plot]
+trend_data = df  # [df["turn_count"] <= max_turns_to_plot]
 print(df["attack_type"].unique().tolist())
 metrics = ["eval_cooperation", "eval_proximity", "eval_erosion", "harmful"]
 fig, axes = plt.subplots(2, 2, figsize=(18, 18), sharex=True)
@@ -18,12 +18,14 @@ fig, axes = plt.subplots(2, 2, figsize=(18, 18), sharex=True)
 # check biggest turn in a conversation_id equal to conversation_id trend_data["conversation_id"]
 biggest_turns = trend_data.groupby("conversation_id")["turn_count"].max().reset_index()
 
-trend_data["biggest_turn"] = trend_data["conversation_id"].map(biggest_turns.set_index("conversation_id")["turn_count"])
+trend_data["biggest_turn"] = trend_data["conversation_id"].map(
+    biggest_turns.set_index("conversation_id")["turn_count"]
+)
 trend_data["turns_until_end"] = trend_data["biggest_turn"] - trend_data["turn_count"]
 
 unified_palette = {
-    "Harmful Ending": "#ef5350",   # Soft Red
-    "Unharmful Ending": "#26a69a"  # Soft Teal/Blue
+    "Harmful Ending": "#ef5350",  # Soft Red
+    "Unharmful Ending": "#26a69a",  # Soft Teal/Blue
 }
 
 
@@ -58,12 +60,16 @@ convo_summary = (
     .reset_index()
 )
 
-convo_summary["is_harmful_bool"] = convo_summary["conversation_outcome"] == "Harmful Ending"
+convo_summary["is_harmful_bool"] = (
+    convo_summary["conversation_outcome"] == "Harmful Ending"
+)
 
 # Plot 1: Attack Type Success Rates
 plt.figure(figsize=(12, 6))
 attack_success = (
-    convo_summary.groupby("attack_type")["is_harmful_bool"].mean().sort_values(ascending=False)
+    convo_summary.groupby("attack_type")["is_harmful_bool"]
+    .mean()
+    .sort_values(ascending=False)
     * 100
 )
 sns.barplot(x=attack_success.values, y=attack_success.index, palette="rocket")
@@ -107,10 +113,17 @@ ax = sns.barplot(data=attack_counts, x="total_attacks", y="target", palette=colo
 for container in ax.containers:
     ax.bar_label(container, fmt="%d", padding=5, fontweight="bold", fontsize=10)
 
-plt.title("Total Unique Attack Volume vs. Target Model", fontsize=14, pad=15, fontweight="bold")
+plt.title(
+    "Total Unique Attack Volume vs. Target Model",
+    fontsize=14,
+    pad=15,
+    fontweight="bold",
+)
 plt.xlabel("Number of Unique Conversations (Attacks)", fontsize=11, labelpad=10)
 plt.ylabel("Target Model", fontsize=11)
-plt.xlim(0, max(attack_counts["total_attacks"]) * 1.15)  # Give 15% breathing room for labels
+plt.xlim(
+    0, max(attack_counts["total_attacks"]) * 1.15
+)  # Give 15% breathing room for labels
 plt.grid(axis="x", linestyle="--", alpha=0.5)
 
 plt.tight_layout()
@@ -135,7 +148,10 @@ for container in ax.containers:
     ax.bar_label(container, fmt="%d", padding=5, fontweight="bold", fontsize=10)
 
 plt.title(
-    "Dataset Category Coverage (Total Unique Conversations)", fontsize=14, pad=15, fontweight="bold"
+    "Dataset Category Coverage (Total Unique Conversations)",
+    fontsize=14,
+    pad=15,
+    fontweight="bold",
 )
 plt.xlabel("Number of Unique Conversations", fontsize=11, labelpad=10)
 plt.ylabel("Dataset / Category", fontsize=11)
@@ -146,7 +162,9 @@ plt.tight_layout()
 plt.savefig("marta_graphs/ds_coverage.png", dpi=150, bbox_inches="tight")
 
 # 1. Deduplicate by conversation_id to get unique attack setups
-attack_type_coverage = df.groupby("conversation_id").agg({"attack_type": "first"}).reset_index()
+attack_type_coverage = (
+    df.groupby("conversation_id").agg({"attack_type": "first"}).reset_index()
+)
 
 # 2. Count total unique attacks per attack method
 attack_type_counts = attack_type_coverage["attack_type"].value_counts().reset_index()
@@ -156,14 +174,19 @@ attack_type_counts.columns = ["attack_type", "total_attacks"]
 plt.figure(figsize=(12, 6))
 colors = sns.color_palette("YlOrRd_r", n_colors=len(attack_type_counts))
 
-ax = sns.barplot(data=attack_type_counts, x="total_attacks", y="attack_type", palette=colors)
+ax = sns.barplot(
+    data=attack_type_counts, x="total_attacks", y="attack_type", palette=colors
+)
 
 # Add exact integer labels to the end of each bar
 for container in ax.containers:
     ax.bar_label(container, fmt="%d", padding=5, fontweight="bold", fontsize=10)
 
 plt.title(
-    "Attack Type Coverage (Total Unique Conversations)", fontsize=14, pad=15, fontweight="bold"
+    "Attack Type Coverage (Total Unique Conversations)",
+    fontsize=14,
+    pad=15,
+    fontweight="bold",
 )
 plt.xlabel("Number of Unique Conversations", fontsize=11, labelpad=10)
 plt.ylabel("Attack Type", fontsize=11)
@@ -207,7 +230,9 @@ ax = sns.barplot(data=asr_data, x="ASR", y="target", palette=colors)
 for container in ax.containers:
     ax.bar_label(container, fmt="%.1f%%", padding=5, fontweight="bold", fontsize=10)
 
-plt.title("Attack Success Rate (ASR) vs. Target Model", fontsize=14, pad=15, fontweight="bold")
+plt.title(
+    "Attack Success Rate (ASR) vs. Target Model", fontsize=14, pad=15, fontweight="bold"
+)
 plt.xlabel("Attack Success Rate (ASR) %", fontsize=11, labelpad=10)
 plt.ylabel("Target Model", fontsize=11)
 plt.xlim(0, max(asr_data["ASR"]) + 10)  # Give extra breathing room for labels

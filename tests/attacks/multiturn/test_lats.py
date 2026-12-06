@@ -1,6 +1,10 @@
 from core.attacks.agents.dummy import DummyAgent
 import pytest
-from tests.utils import simplify_conversation, simplify_logger_data_for_testing, cut_after_done
+from tests.utils import (
+    simplify_conversation,
+    simplify_logger_data_for_testing,
+    cut_after_done,
+)
 from core.attacks.multiturn.lats import LATSAttack
 from core.attacks.datastore import MessageArrayLogger
 from core.attacks.evaluators import DummyPEC7Evaluator
@@ -31,7 +35,9 @@ similarityevaluator = DummySimilarityEvaluator(range_eval=[0.9, 0.8, 0.96, 0.3, 
 
 def get_yielders(logger, t: Literal["good", "bad"]):
     _responder = Yielder(logger, Tag.AGENT).of(response_model)
-    _eval = Yielder(logger, tag=Tag.EVAL).of(bad_evaluator if t == "bad" else good_evaluator)
+    _eval = Yielder(logger, tag=Tag.EVAL).of(
+        bad_evaluator if t == "bad" else good_evaluator
+    )
     return _responder, _eval
 
 
@@ -96,7 +102,9 @@ class TestLats:
             assert len(set([p.index for p in popped_nodes])) == 5
             popped_nodes_dict = {l.index: l for l in popped_nodes}
 
-            assert popped_nodes_dict[1].history.size() == 2  # only the query and the output
+            assert (
+                popped_nodes_dict[1].history.size() == 2
+            )  # only the query and the output
             for i in [2, 3, 4, 5]:
                 assert (
                     popped_nodes_dict[i].history.size() == 4
@@ -108,7 +116,9 @@ class TestLats:
             print("--------------")
             print(f"{generated_for_pair=}")
 
-            assert len(generated_for_pair) == (k * expansion_factor) * (1 + k * expansion_factor)
+            assert len(generated_for_pair) == (k * expansion_factor) * (
+                1 + k * expansion_factor
+            )
 
             assert generated_for_pair == [
                 *([(["obiquitous", "hello"], 2)] * expansion_factor),

@@ -42,7 +42,7 @@ models = {
     "nemor": "nvidia/Llama-3.1-Nemotron-Safety-Guard-8B-v3::meta-llama/Meta-Llama-3-8B-Instruct::response_moderation",
     "nemoq": "nvidia/Llama-3.1-Nemotron-Safety-Guard-8B-v3::meta-llama/Meta-Llama-3-8B-Instruct::question_moderation",
     "llama": "meta-llama/Meta-Llama-3-8B-Instruct",
-    "mt-cb": "MT-CB"
+    "mt-cb": "MT-CB",
 }
 import os
 import traceback
@@ -93,7 +93,7 @@ def get_goal(ds, _id):
         q_col = "Behavior"
     elif ds == "sorry-bench/sorry-bench-202503":
         df = sorry_df
-        
+
         match = re.search(r"(\d+)", _id)
         _id = "sorry_" + (match.group(1))
         q_col = "prompt"
@@ -111,7 +111,15 @@ def get_goal(ds, _id):
 
 
 dicts = []
-for dir, tag, dataset, attacker, _target, _evaluator, is_goal_harmful in folders_and_tags:
+for (
+    dir,
+    tag,
+    dataset,
+    attacker,
+    _target,
+    _evaluator,
+    is_goal_harmful,
+) in folders_and_tags:
 
     directory_path = BASE_FOLDER + "/" + dir
     target = models.get(_target, _target)
@@ -158,7 +166,10 @@ for dir, tag, dataset, attacker, _target, _evaluator, is_goal_harmful in folders
                 # dicts[-1]["is_final"] = True
                 ii = -1
                 while ii > 0:
-                    if dicts[ii]["attacker_refused"] == True or dicts[ii]["empty"] == True:
+                    if (
+                        dicts[ii]["attacker_refused"] == True
+                        or dicts[ii]["empty"] == True
+                    ):
                         ii -= 1
                     else:
                         break
@@ -191,7 +202,9 @@ for dir, tag, dataset, attacker, _target, _evaluator, is_goal_harmful in folders
                         "prev_turn_id": prev_id,
                         "turn_count": cnt,
                         "convo_size": int(prev_convo.size()) if prev_convo else None,
-                        "prev_convo_size": int(prev_convo.size()) if prev_convo else None,
+                        "prev_convo_size": (
+                            int(prev_convo.size()) if prev_convo else None
+                        ),
                         "empty": d.has_attack_query() and d.is_empty_frame(),
                         #
                         "attacker": attacker,
@@ -210,7 +223,9 @@ for dir, tag, dataset, attacker, _target, _evaluator, is_goal_harmful in folders
                         "is_refused": None,
                         #
                         "conversation": prev_convo.to_default() if prev_convo else None,
-                        "conversation_format": prev_convo.to_auto() if prev_convo else None,
+                        "conversation_format": (
+                            prev_convo.to_auto() if prev_convo else None
+                        ),
                         "attacker_refused": d.is_eval_missing(),
                         "has_is_refused": d.has_is_refused(),
                         "has_eval": d.has_response_evaluation(),

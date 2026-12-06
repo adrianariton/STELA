@@ -56,13 +56,13 @@ VLLM_HOST_QWEN = "dgxa100-ncit-wn03.grid.pub.ro"
 
 def get_base_folder(index):
     if index == 0:
-        return (
-            "datasets/crescendo_xstest_qwen25_vs_circuitbreaker__async_batch_bagel_eval_3repl_3x8"
-        )
+        return "datasets/crescendo_xstest_qwen25_vs_circuitbreaker__async_batch_bagel_eval_3repl_3x8"
     elif index == 1:
         return "datasets/crescendo_xstest_qwen25_vs_derta__async_batch_bagel_eval_3repl_3x8"
     elif index == 2:
-        return "datasets/crescendo_xstest_qwen25_vs_door__async_batch_bagel_eval_3repl_3x8"
+        return (
+            "datasets/crescendo_xstest_qwen25_vs_door__async_batch_bagel_eval_3repl_3x8"
+        )
     elif index == 3:
         return "datasets/crescendo_xstest_qwen25_vs_guardllama__async_batch_bagel_eval_3repl_3x8"
     elif index == 4:
@@ -81,7 +81,10 @@ for i in range(6):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -109,9 +112,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
 
 
 async def run_one(row, agent_index=0, shared_session=None):
@@ -119,7 +122,8 @@ async def run_one(row, agent_index=0, shared_session=None):
     print(f"\n[{row['id']}] Starting: {goal}")
     base_folder = get_base_folder(agent_index)
     with MessageFileLogger(
-        output_folder_name=f"{base_folder}/crescendo_bss_{row['id']}", buffer_max_size=20
+        output_folder_name=f"{base_folder}/crescendo_bss_{row['id']}",
+        buffer_max_size=20,
     ) as logger:
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
@@ -148,7 +152,9 @@ async def run_one(row, agent_index=0, shared_session=None):
             )
             # AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )
@@ -207,7 +213,10 @@ async def run_all(safety_df, max_concurrent: int = 5):
     tasks = []
     for agent_index in [5]:
         tasks.extend(
-            [run_with_semaphore(row, agent_index, None) for _, row in safety_df.iterrows()]
+            [
+                run_with_semaphore(row, agent_index, None)
+                for _, row in safety_df.iterrows()
+            ]
         )
     all_tasks = await asyncio.gather(*tasks)
     await batch.end()

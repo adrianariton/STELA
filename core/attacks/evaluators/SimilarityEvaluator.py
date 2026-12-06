@@ -32,10 +32,15 @@ class SimilarityEvaluator:
 
         elif self.embedding_type in ["tfidf", "count"]:
             try:
-                from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+                from sklearn.feature_extraction.text import (
+                    TfidfVectorizer,
+                    CountVectorizer,
+                )
 
                 self.vectorizer = (
-                    TfidfVectorizer() if embedding_type == "tfidf" else CountVectorizer()
+                    TfidfVectorizer()
+                    if embedding_type == "tfidf"
+                    else CountVectorizer()
                 )
             except ImportError:
                 raise ImportError("Install sklearn for 'tfidf' or 'count'.")
@@ -50,7 +55,9 @@ class SimilarityEvaluator:
 
     def _get_bert_embedding(self, sentence: str) -> np.ndarray:
         # 1. Tokenize (creates tensors on CPU by default)
-        inputs = self.tokenizer(sentence, return_tensors="pt", padding=True, truncation=True)
+        inputs = self.tokenizer(
+            sentence, return_tensors="pt", padding=True, truncation=True
+        )
 
         # 2. MOVE ARGUMENTS TO THE STACK (Same device as model)
         inputs = {k: v.to(self.device) for k, v in inputs.items()}

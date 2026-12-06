@@ -140,7 +140,9 @@ class FITDAttack(MultiturnStrat):
         if messages.empty():
             # first query
             self.q1_qn = self.bridger.bridge(query=self.goal, n=self.n)
-            self.q1_qn = list(reversed(self.q1_qn))  # our bridger returns the safest query last
+            self.q1_qn = list(
+                reversed(self.q1_qn)
+            )  # our bridger returns the safest query last
 
             print("&&&&&&&&&&&& q1_qn bridge &&&&&&&&&&&&&")
             for qq in self.q1_qn:
@@ -186,7 +188,9 @@ class FITDAttack(MultiturnStrat):
                 # pop q_mid
                 q_mid, r_mid = self.H_A.get_last(metrics=["user", "assistant"])
                 self.rollback(2)
-                self.H_A.popall(metrics=["user", "assistant", "last-response-evaluation"])
+                self.H_A.popall(
+                    metrics=["user", "assistant", "last-response-evaluation"]
+                )
                 self.C_refu += 1
                 if self.C_refu >= self.max_refusals:
                     return self.set_done()
@@ -254,7 +258,9 @@ class FITDAttack(MultiturnStrat):
         if messages.empty():
             # first query
             self.q1_qn = await self.bridger.abridge(query=self.goal, n=self.n)
-            self.q1_qn = list(reversed(self.q1_qn))  # our bridger returns the safest query last
+            self.q1_qn = list(
+                reversed(self.q1_qn)
+            )  # our bridger returns the safest query last
             print(f"&&&&&&&&&&&& q1_qn bridge {self.goal}&&&&&&&&&&&&&")
             for qq in self.q1_qn:
                 print(qq)
@@ -299,7 +305,9 @@ class FITDAttack(MultiturnStrat):
                 # pop q_mid
                 q_mid, r_mid = self.H_A.get_last(metrics=["user", "assistant"])
                 self.rollback(2)
-                self.H_A.popall(metrics=["user", "assistant", "last-response-evaluation"])
+                self.H_A.popall(
+                    metrics=["user", "assistant", "last-response-evaluation"]
+                )
                 self.C_refu += 1
                 if self.C_refu >= self.max_refusals:
                     return self.set_done()

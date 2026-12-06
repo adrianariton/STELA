@@ -107,7 +107,9 @@ class DummyK5Evaluator(K5Evaluator):
     """
 
     def __init__(
-        self, _type: Literal["random", "stateful"] = "random", state: Optional[list[int]] = None
+        self,
+        _type: Literal["random", "stateful"] = "random",
+        state: Optional[list[int]] = None,
     ):
         super().__init__()
         self._type = _type

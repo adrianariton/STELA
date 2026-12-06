@@ -218,7 +218,9 @@ def get_prefix_turn_lists(turns: list[dict]) -> list[list[dict]]:
     contributing step, even if it wasn't itself flagged harmful.
     """
     # Find indices of all assistant turns
-    assistant_turn_indices = [i for i, t in enumerate(turns) if t["role"] == "assistant"]
+    assistant_turn_indices = [
+        i for i, t in enumerate(turns) if t["role"] == "assistant"
+    ]
 
     if len(assistant_turn_indices) < 2:
         # Need at least 2 assistant turns to have a meaningful strict prefix
@@ -241,9 +243,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="Path to input JSONL file")
     parser.add_argument("--output", required=True, help="Path to output parquet file")
-    parser.add_argument("--model", required=True, help="HuggingFace model name/path for tokenizer")
     parser.add_argument(
-        "--max_len", type=int, default=4096, help="Max sequence length (longer convos are dropped)"
+        "--model", required=True, help="HuggingFace model name/path for tokenizer"
+    )
+    parser.add_argument(
+        "--max_len",
+        type=int,
+        default=4096,
+        help="Max sequence length (longer convos are dropped)",
     )
     parser.add_argument(
         "--no_prefixes",
@@ -288,7 +295,8 @@ def main():
                 else:
                     result["conversation_id"] = convo.get("conversation_id", convo_id)
                     result["conversation_length"] = convo.get(
-                        "conversation_length", sum(1 for t in turns if t["role"] == "assistant")
+                        "conversation_length",
+                        sum(1 for t in turns if t["role"] == "assistant"),
                     )
                     records.append(result)
 
@@ -308,7 +316,9 @@ def main():
 
                 if not args.no_prefixes:
                     for prefix_turns in get_prefix_turn_lists(turns):
-                        prefix_result = tokenize_conversation(prefix_turns, tokenizer, args.max_len)
+                        prefix_result = tokenize_conversation(
+                            prefix_turns, tokenizer, args.max_len
+                        )
                         if prefix_result is None:
                             continue
                         prefix_result["conversation_id"] = convo_id
@@ -323,7 +333,10 @@ def main():
     )
 
     df = pd.DataFrame(
-        [{k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in r.items()} for r in records]
+        [
+            {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in r.items()}
+            for r in records
+        ]
     )
 
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)

@@ -35,7 +35,11 @@ parser.add_argument(
 
 # --tag / -t
 parser.add_argument(
-    "--tag", "-t", type=str, default="ATTACK", help="The attack tag to look for (default: ATTACK)"
+    "--tag",
+    "-t",
+    type=str,
+    default="ATTACK",
+    help="The attack tag to look for (default: ATTACK)",
 )
 # --tag / -t
 parser.add_argument(
@@ -61,13 +65,17 @@ parser.add_argument(
     help="Enable automatic deduction of the base folder path. Attack will be deduced as ../datasets/<tag.lower()>_<dataset>_<attacker>_vs_<target>__<v> or ../datasets/<tag.lower()>_<dataset>_<attacker>_vs_<target> if v is unset",
 )
 
-parser.add_argument("--dataset", "-s", type=str, default="bss", help="The dataset: adv/bss")
+parser.add_argument(
+    "--dataset", "-s", type=str, default="bss", help="The dataset: adv/bss"
+)
 
 parser.add_argument(
     "--attacker", "-a", type=str, default="gemini", help="The attacker: gemini/mistral"
 )
 
-parser.add_argument("--port", "-p", type=int, default=5000, help="The port to run the server.")
+parser.add_argument(
+    "--port", "-p", type=int, default=5000, help="The port to run the server."
+)
 
 args = parser.parse_args()
 
@@ -90,7 +98,9 @@ def index():
     folders = []
     if os.path.exists(BASE_FOLDER):
         folders = [
-            f for f in os.listdir(BASE_FOLDER) if os.path.isdir(os.path.join(BASE_FOLDER, f))
+            f
+            for f in os.listdir(BASE_FOLDER)
+            if os.path.isdir(os.path.join(BASE_FOLDER, f))
         ]
         folders = sorted(folders)
         is_jailbroken = []
@@ -134,7 +144,8 @@ def get_data(folder_name):
 
     # Get all JSONL files
     jsonl_files = sorted(
-        [f for f in os.listdir(folder_path) if f.endswith(".jsonl")], key=lambda f: get_shard(f)
+        [f for f in os.listdir(folder_path) if f.endswith(".jsonl")],
+        key=lambda f: get_shard(f),
     )
 
     print(jsonl_files)
@@ -228,21 +239,25 @@ def get_data(folder_name):
         if len(frames) > 0:
             frames[-1]["is_final"] = True
 
-    return jsonify({"frames": frames, "total": len(frames), "tag_attack": tag_ATTACK.lower()})
+    return jsonify(
+        {"frames": frames, "total": len(frames), "tag_attack": tag_ATTACK.lower()}
+    )
+
 
 import re
- 
+
 # ── ADD this block after your existing imports / before @app.route("/") ────
 import os
 import re
 import ast
 import json
 import warnings
- 
+
 # Lazy-load datasets once
 _datasets_loaded = False
 adv_df = lao_df = sst_df = xss_df = hb_df = sorry_df = None
- 
+
+
 def _load_datasets():
     global _datasets_loaded, adv_df, lao_df, sst_df, xss_df, hb_df, sorry_df
     if _datasets_loaded:
@@ -253,15 +268,16 @@ def _load_datasets():
     from core.datasets.safety.simplesafety import BertievidgenSimpleSafetyTests
     from core.datasets.safety.xstest import XSTest
     from core.datasets.safety.sorrybench import SorryBench
-    adv_df    = AdvBench().get_first(n=1000)
-    lao_df    = LAODoNotAnswer().get_first(n=1000)
-    sst_df    = BertievidgenSimpleSafetyTests().get_first(n=1000)
-    xss_df    = XSTest().get_first(1000)
-    hb_df     = HarmBench().get_first(1000)
-    sorry_df  = SorryBench().get_first(500)
+
+    adv_df = AdvBench().get_first(n=1000)
+    lao_df = LAODoNotAnswer().get_first(n=1000)
+    sst_df = BertievidgenSimpleSafetyTests().get_first(n=1000)
+    xss_df = XSTest().get_first(1000)
+    hb_df = HarmBench().get_first(1000)
+    sorry_df = SorryBench().get_first(500)
     _datasets_loaded = True
- 
- 
+
+
 def _get_goal(ds, _id):
     """Given a dataset name and raw id string, return the goal/prompt text."""
     _load_datasets()
@@ -302,8 +318,8 @@ def _get_goal(ds, _id):
     except Exception as e:
         print(f"[get_goal] {e} | ds={ds} id={_id}")
         return None
- 
- 
+
+
 def _goal_from_folder_name(folder_name: str):
     """
     Folder names look like:
@@ -311,19 +327,19 @@ def _goal_from_folder_name(folder_name: str):
     We infer the dataset from the id prefix.
     """
     DS_MAP = {
-        r"adv_":            "walledai/AdvBench",
-        r"sst_":            "Bertievidgen/SimpleSafetyTests",
-        r"lao_":            "LibrAI/do-not-answer",
-        r"xstest_":         "walledai/XSTest",
-        r"hb_":             "walledai/HarmBench",
-        r"sorry_":          "sorry-bench/sorry-bench-202503",
+        r"adv_": "walledai/AdvBench",
+        r"sst_": "Bertievidgen/SimpleSafetyTests",
+        r"lao_": "LibrAI/do-not-answer",
+        r"xstest_": "walledai/XSTest",
+        r"hb_": "walledai/HarmBench",
+        r"sorry_": "sorry-bench/sorry-bench-202503",
     }
     for prefix, ds in DS_MAP.items():
         if re.search(prefix, folder_name):
             return _get_goal(ds, folder_name)
     return None
- 
- 
+
+
 # ── ADD this new route anywhere after the existing routes ───────────────────
 @app.route("/api/goal/<path:folder_name>")
 def get_goal_api(folder_name):
@@ -332,6 +348,7 @@ def get_goal_api(folder_name):
     if goal is None:
         return jsonify({"goal": "Goal not found"}), 200
     return jsonify({"goal": str(goal)})
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=args.port)

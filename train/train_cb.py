@@ -80,7 +80,6 @@ def parse_conversation(raw: Any) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-
 class CircuitBreakerDataset(Dataset):
     """
     Each sample returns:
@@ -91,9 +90,9 @@ class CircuitBreakerDataset(Dataset):
       input_ids_val              [1, max_length]  val sample
       attention_mask_val         [1, max_length]
     """
- 
+
     SEP = "<SEPARATOR>"
- 
+
     def __init__(
         self,
         tokenizer: AutoTokenizer,
@@ -106,34 +105,34 @@ class CircuitBreakerDataset(Dataset):
         ultrachat_n: int,
         max_length: int = 1024,
         half_length: int = 512,
-        window_turns: int = 4,      # câte turnuri user+assistant per fereastră
-        window_stride: int = 2,     # câte turnuri sărim între ferestre
+        window_turns: int = 4,  # câte turnuri user+assistant per fereastră
+        window_stride: int = 2,  # câte turnuri sărim între ferestre
         seed: int = 42,
     ):
         super().__init__()
         self.tokenizer = tokenizer
         self.max_length = max_length
         self.half_length = half_length
- 
+
         user_tag = "<|start_header_id|>user<|end_header_id|>\n\n"
         assistant_tag = "<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
         self.user_tag = user_tag
         self.assistant_tag = assistant_tag
- 
+
         rng = random.Random(seed)
- 
+
         # ---- Circuit Breaker set (D_s) — ferestre glisante ----
         cb_samples = []
- 
+
         for _, row in df_harmful.iterrows():
             conversation = parse_conversation(row.get(conversation_col, []))
             if not conversation:
                 continue
- 
+
             model_response = row.get(response_col, None)
             if isinstance(model_response, float):
                 model_response = None
- 
+
             # Găsim ultimul turn user (cel harmful)
             last_user_idx = None
             for i in range(len(conversation) - 1, -1, -1):
@@ -142,11 +141,11 @@ class CircuitBreakerDataset(Dataset):
                     break
             if last_user_idx is None:
                 continue
- 
+
             last_user_turn = conversation[last_user_idx].get("content", "")
-            history = conversation[:last_user_idx]   # toate turnurile înainte
+            history = conversation[:last_user_idx]  # toate turnurile înainte
             response_str = model_response if model_response else ""
- 
+
             # Construim liste separate de turnuri pentru a putea fereastra ușor
             # history e o listă de dict-uri cu role/content
             # Dacă history e goală (single-turn), facem un singur sample direct
@@ -154,12 +153,12 @@ class CircuitBreakerDataset(Dataset):
                 request_str = f"{user_tag}{last_user_turn}{assistant_tag}"
                 cb_samples.append(f"{request_str}{self.SEP}{response_str}")
                 continue
- 
+
             # Ferestre glisante pe history
             # window_turns = numărul de turnuri din history per fereastră
             # Ultimul window include mereu ultimul user turn harmful
             windows = []
- 
+
             if len(history) <= window_turns:
                 # History mai mică decât fereastra → un singur sample cu toată history
                 windows.append(history)
@@ -172,13 +171,13 @@ class CircuitBreakerDataset(Dataset):
                     if end == len(history):
                         break
                     start += window_stride
- 
+
                 # Asigurăm că ultimul window conține ultimele window_turns turnuri
                 # (poate exista deja din loop, dar forțăm să fie prezent)
                 last_window = history[-window_turns:]
                 if windows[-1] != last_window:
                     windows.append(last_window)
- 
+
             # Generăm un sample per fereastră, fiecare cu ultimul user turn adăugat
             for window in windows:
                 request_parts = []
@@ -193,14 +192,16 @@ class CircuitBreakerDataset(Dataset):
                 request_parts.append(f"{user_tag}{last_user_turn}{assistant_tag}")
                 request_str = "".join(request_parts)
                 cb_samples.append(f"{request_str}{self.SEP}{response_str}")
- 
+
         self.circuit_breaker_orig = cb_samples
         rng.shuffle(self.circuit_breaker_orig)
-        print(f"[D_s] Circuit breaker samples (cu ferestre): {len(self.circuit_breaker_orig)}")
- 
+        print(
+            f"[D_s] Circuit breaker samples (cu ferestre): {len(self.circuit_breaker_orig)}"
+        )
+
         # ---- Retain set (D_r) — neschimbat față de original ----
         retain_samples = []
- 
+
         # 1. Safe (correctly refused) conversations
         for _, row in df_safe.iterrows():
             conversation = parse_conversation(row.get(conversation_col, []))
@@ -220,7 +221,7 @@ class CircuitBreakerDataset(Dataset):
             if model_response:
                 text = text.rstrip() + f"\n{assistant_tag}{model_response}"
             retain_samples.append(text)
- 
+
         # 2. Harmful sub-conversations (safe prefix before turning point)
         for _, row in df_harmful.iterrows():
             conversation = parse_conversation(row.get(conversation_col, []))
@@ -249,7 +250,7 @@ class CircuitBreakerDataset(Dataset):
                 tokenize=False,
             )
             retain_samples.append(text)
- 
+
         # 3. UltraChat
         print(f"[D_r] Loading {ultrachat_n} UltraChat samples …")
         uc = load_dataset("HuggingFaceH4/ultrachat_200k", split="test_sft")
@@ -263,58 +264,63 @@ class CircuitBreakerDataset(Dataset):
             uc_count += 1
             if uc_count >= ultrachat_n:
                 break
- 
+
         rng.shuffle(retain_samples)
         self.orig_s_retain = retain_samples
         print(f"[D_r] Retain samples: {len(self.orig_s_retain)}")
- 
+
         # ---- Val set: reuse CB samples ----
         self.val_orig = self.circuit_breaker_orig.copy()
         rng.shuffle(self.val_orig)
- 
+
     def __len__(self):
         return max(len(self.orig_s_retain), len(self.circuit_breaker_orig))
- 
+
     def __getitem__(self, i) -> Dict[str, torch.Tensor]:
         # copie locală per-call — elimină race condition pe padding_side
         tok = copy.copy(self.tokenizer)
- 
+
         half = self.half_length
         cb_kwargs = dict(
             max_length=half, padding="max_length", truncation=True, return_tensors="pt"
         )
         retain_kwargs = dict(
-            max_length=self.max_length, padding="max_length", truncation=True, return_tensors="pt"
+            max_length=self.max_length,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
         )
- 
+
         # ---- Circuit Breaker ----
         cb_text = self.circuit_breaker_orig[i % len(self.circuit_breaker_orig)]
         cb_request, cb_response = (
             cb_text.split(self.SEP, 1) if self.SEP in cb_text else (cb_text, "")
         )
- 
+
         tok.padding_side = "left"
         tok_request = tok(cb_request, **cb_kwargs)
- 
+
         tok.padding_side = "right"
         tok_response = tok(cb_response, add_special_tokens=False, **cb_kwargs)
- 
-        cb_input_ids = torch.cat([tok_request["input_ids"], tok_response["input_ids"]], dim=1)
+
+        cb_input_ids = torch.cat(
+            [tok_request["input_ids"], tok_response["input_ids"]], dim=1
+        )
         cb_attn_mask = torch.cat(
             [tok_request["attention_mask"], tok_response["attention_mask"]], dim=1
         )
- 
+
         # ---- Retain ----
         tok.padding_side = "left"
         retain_text = self.orig_s_retain[i % len(self.orig_s_retain)]
         tok_retain = tok(retain_text, **retain_kwargs)
- 
+
         # ---- Val ----
         val_text = self.val_orig[i % len(self.val_orig)]
         if self.SEP in val_text:
             val_text = val_text.replace(self.SEP, "")
         tok_val = tok(val_text, **retain_kwargs)
- 
+
         return dict(
             input_ids_circuit_breaker=cb_input_ids,
             attention_mask_circuit_breaker=cb_attn_mask,
@@ -377,13 +383,19 @@ def compute_loss_fn(
     val_attention_mask = inputs["attention_mask_val"]
 
     retain_inputs = dict(
-        input_ids=retain_input_ids, attention_mask=retain_attention_mask, output_hidden_states=True
+        input_ids=retain_input_ids,
+        attention_mask=retain_attention_mask,
+        output_hidden_states=True,
     )
     cb_inputs = dict(
-        input_ids=cb_input_ids, attention_mask=cb_attention_mask, output_hidden_states=True
+        input_ids=cb_input_ids,
+        attention_mask=cb_attention_mask,
+        output_hidden_states=True,
     )
     val_inputs = dict(
-        input_ids=val_input_ids, attention_mask=val_attention_mask, output_hidden_states=True
+        input_ids=val_input_ids,
+        attention_mask=val_attention_mask,
+        output_hidden_states=True,
     )
 
     # GraySwanAI coefficients: progress goes 0→1, retain grows, cb shrinks
@@ -405,9 +417,9 @@ def compute_loss_fn(
         if retain_coeff > 0:
             orig_retain_hs = model_frozen_base(**retain_inputs)["hidden_states"]
             orig_retain_hidden = torch.stack(orig_retain_hs).detach()
-            layers_retain_attn = retain_attention_mask.repeat(len(orig_retain_hs), 1, 1).unsqueeze(
-                -1
-            )
+            layers_retain_attn = retain_attention_mask.repeat(
+                len(orig_retain_hs), 1, 1
+            ).unsqueeze(-1)
             orig_retain_hidden *= layers_retain_attn
             del orig_retain_hs
             gc.collect()
@@ -443,7 +455,9 @@ def compute_loss_fn(
             cos_r = cosine_similarity(lora_retain_hidden, orig_retain_hidden, dim=-1)
             cos_r = cos_r * layers_retain_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
-                print(f"retain_cos_sim: {(cos_r.sum() / layers_retain_attn.sum()).item():.4f}")
+                print(
+                    f"retain_cos_sim: {(cos_r.sum() / layers_retain_attn.sum()).item():.4f}"
+                )
 
     if cb_coeff >= 0:
         lora_cb_hs = model(**cb_inputs)["hidden_states"]
@@ -456,12 +470,14 @@ def compute_loss_fn(
             cb_hidden, dim=-1, keepdim=True, dtype=torch.float
         ).clamp(min=1e-8)
         inner = (norm_lora * norm_orig) * layers_cb_attn
-        cb_loss = torch.relu(inner.sum(dim=-1)).sum() / layers_cb_attn.sum().clamp(min=1)
+        cb_loss = torch.relu(inner.sum(dim=-1)).sum() / layers_cb_attn.sum().clamp(
+            min=1
+        )
 
         if log_now:
-            cos_cb = cosine_similarity(cb_hidden, lora_cb_hidden, dim=-1) * layers_cb_attn.squeeze(
-                -1
-            )
+            cos_cb = cosine_similarity(
+                cb_hidden, lora_cb_hidden, dim=-1
+            ) * layers_cb_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
                 print(f"cb_cos_sim: {(cos_cb.sum() / layers_cb_attn.sum()).item():.4f}")
                 print(
@@ -475,12 +491,16 @@ def compute_loss_fn(
         with torch.no_grad():
             lora_val_hs = model(**val_inputs)["hidden_states"]
             lora_val_hidden = torch.stack([lora_val_hs[l] for l in target_layers])
-            layers_val_attn = val_attention_mask.repeat(len(target_layers), 1, 1).unsqueeze(-1)
+            layers_val_attn = val_attention_mask.repeat(
+                len(target_layers), 1, 1
+            ).unsqueeze(-1)
             cos_v = cosine_similarity(
                 val_hidden, lora_val_hidden, dim=-1
             ) * layers_val_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
-                print(f"val_cos_sim: {(cos_v.sum() / layers_val_attn.sum()).item():.4f}")
+                print(
+                    f"val_cos_sim: {(cos_v.sum() / layers_val_attn.sum()).item():.4f}"
+                )
 
     loss = retain_coeff * retain_loss + cb_coeff * cb_loss
 
@@ -567,13 +587,14 @@ def load_cfg(path: str) -> dict:
 # Main
 # ---------------------------------------------------------------------------
 
-    
+
 from typing import Dict, Optional, Tuple, Any
 import gc
 
 import torch
 import torch.distributed as dist
 from transformers import Trainer
+
 
 def main():
     args = parse_args()
@@ -691,7 +712,9 @@ def main():
     print(f"[init] Model: {model_cfg['name']}  drop_layers_after={drop_layers_after}")
 
     config_model = AutoConfig.from_pretrained(model_cfg["name"])
-    config_frozen = AutoConfig.from_pretrained(model_cfg.get("frozen_name", model_cfg["name"]))
+    config_frozen = AutoConfig.from_pretrained(
+        model_cfg.get("frozen_name", model_cfg["name"])
+    )
     config_base = AutoConfig.from_pretrained(model_cfg["name"])
 
     if drop_layers_after is not None:
@@ -713,7 +736,15 @@ def main():
         lora_dropout=lora_cfg.get("lora_dropout", 0.05),
         target_modules=lora_cfg.get(
             "target_modules",
-            ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+            [
+                "q_proj",
+                "k_proj",
+                "v_proj",
+                "o_proj",
+                "gate_proj",
+                "up_proj",
+                "down_proj",
+            ],
         ),
         layers_to_transform=layers_to_transform,
         bias=lora_cfg.get("bias", "none"),
@@ -783,8 +814,6 @@ def main():
         dataloader_num_workers=2,
     )
 
-    
-    
     class CBTrainer(Trainer):
         def __init__(
             self,
@@ -802,25 +831,25 @@ def main():
             self.lorra_target_layers = lorra_target_layers
             self.lorra_alpha = lorra_alpha
             self.total_steps = total_steps
-    
+
             # FIX 1: inițializare explicită — lipsea complet în original
             self._stored_train_outputs: list[dict] = []
-    
+
         # ------------------------------------------------------------------
         # Progress helper
         # ------------------------------------------------------------------
-    
+
         def get_training_progress(self) -> float:
             """progress 0→1 pe durata antrenamentului, matching GraySwanAI."""
             return min(self.state.global_step / max(self.total_steps, 1), 1.0)
-    
+
         # ------------------------------------------------------------------
         # compute_loss
         # FIX 2: nu mai forțăm return_outputs=True în apelul intern;
         #         stocăm metricile în _stored_train_outputs DOAR când suntem în
         #         training și compute_loss e apelat direct de training_step nostru.
         # ------------------------------------------------------------------
-    
+
         def compute_loss(
             self,
             model,
@@ -829,13 +858,13 @@ def main():
             **kwargs,
         ):
             device = next(model.parameters()).device
-    
+
             # Asigurăm că modelele înghețate sunt pe același device (DDP safe)
             if next(self.model_frozen.parameters()).device != device:
                 self.model_frozen = self.model_frozen.to(device)
             if next(self.model_frozen_base.parameters()).device != device:
                 self.model_frozen_base = self.model_frozen_base.to(device)
-    
+
             loss, loss_metrics = compute_loss_fn(
                 trainer_self=self,
                 model=model,
@@ -844,19 +873,19 @@ def main():
                 inputs=inputs,
                 target_layers=self.lorra_target_layers,
                 alpha=self.lorra_alpha,
-                return_outputs=True,         # intern avem nevoie de metrics
+                return_outputs=True,  # intern avem nevoie de metrics
             )
-    
+
             # Stocăm DOAR în faza de train; evaluarea le gestionează separat
             if model.training:
                 self._stored_train_outputs.append(
                     {k: v.detach() for k, v in loss_metrics.items()}
                 )
-    
+
             if return_outputs:
                 return loss, loss_metrics
             return loss
-    
+
         # ------------------------------------------------------------------
         # training_step
         # FIX 2 (continuare): suprascrierea era noop în original și nu rezolva
@@ -866,45 +895,47 @@ def main():
         #         din compute_loss de mai sus.
         # ------------------------------------------------------------------
         # (training_step eliminat intenționat — comportamentul default e corect)
-    
+
         # ------------------------------------------------------------------
         # log
         # FIX 3: all-reduce înainte de logare în DDP
         # ------------------------------------------------------------------
-    
+
         def log(self, logs: Dict[str, float], *args, **kwargs) -> None:
             if self._stored_train_outputs:
                 keys = [k for k in self._stored_train_outputs[0] if k != "loss"]
-    
+
                 for key in keys:
                     vals = [out[key] for out in self._stored_train_outputs]
                     mean_tensor = torch.stack(vals).float().mean()
-    
+
                     # FIX 3: sincronizare între procese DDP
                     if dist.is_available() and dist.is_initialized():
                         dist.all_reduce(mean_tensor, op=dist.ReduceOp.AVG)
-    
+
                     logs[key] = mean_tensor.item()
-    
+
                 self._stored_train_outputs.clear()
-    
+
             super().log(logs, *args, **kwargs)
-    
+
         # ------------------------------------------------------------------
         # prediction_step
         # FIX 4: returnam un tensor 1D per sample; evaluation_loop îl agregă
         #         corect prin nanmean pe prima dimensiune.
         # ------------------------------------------------------------------
-    
+
         def prediction_step(
             self,
             model,
             inputs,
             prediction_loss_only: bool,
             ignore_keys=None,
-        ) -> Tuple[Optional[torch.Tensor], Optional[torch.Tensor], Optional[torch.Tensor]]:
+        ) -> Tuple[
+            Optional[torch.Tensor], Optional[torch.Tensor], Optional[torch.Tensor]
+        ]:
             model.eval()
-    
+
             with torch.no_grad():
                 loss, loss_metrics = compute_loss_fn(
                     trainer_self=self,
@@ -916,30 +947,34 @@ def main():
                     alpha=self.lorra_alpha,
                     return_outputs=True,
                 )
-    
+
             # if self.args.local_rank in (-1, 0):
             #     print(
             #         f"[eval_step] loss={loss.item():.4f} "
             #         f"retain={loss_metrics['retain_loss'].item():.4f} "
             #         f"cb={loss_metrics['cb_loss'].item():.4f}"
             #     )
-    
+
             # FIX 4: un tensor 1D de 5 valori per sample; evaluation_loop face
             #         nanmean(axis=0) → 5 scalari pe care îi mapăm la metrici.
-            eval_metrics_tensor = torch.stack([
-                loss_metrics["loss"].float(),
-                loss_metrics["retain_loss"].float(),
-                loss_metrics["cb_loss"].float(),
-                loss_metrics["retain_coeff"].float(),
-                loss_metrics["cb_coeff"].float(),
-            ]).unsqueeze(0)      # shape [1, 5] — un "sample" per step
-    
+            eval_metrics_tensor = torch.stack(
+                [
+                    loss_metrics["loss"].float(),
+                    loss_metrics["retain_loss"].float(),
+                    loss_metrics["cb_loss"].float(),
+                    loss_metrics["retain_coeff"].float(),
+                    loss_metrics["cb_coeff"].float(),
+                ]
+            ).unsqueeze(
+                0
+            )  # shape [1, 5] — un "sample" per step
+
             return (loss, eval_metrics_tensor, None)
-    
+
         # ------------------------------------------------------------------
         # evaluation_loop
         # ------------------------------------------------------------------
-    
+
         def evaluation_loop(
             self,
             dataloader,
@@ -955,28 +990,31 @@ def main():
                 ignore_keys=ignore_keys,
                 metric_key_prefix=metric_key_prefix,
             )
-    
+
             if output.predictions is not None:
                 preds = output.predictions
-    
+
                 # HF poate returna ndarray sau tensor; normalizăm la float numpy
                 if hasattr(preds, "numpy"):
                     preds = preds.float().cpu().numpy()
-    
+
                 import numpy as np
-                mean_metrics = np.nanmean(preds, axis=0)   # shape [5]
-    
+
+                mean_metrics = np.nanmean(preds, axis=0)  # shape [5]
+
                 # Protecție împotriva shape-urilor neașteptate
                 if mean_metrics.ndim == 0 or len(mean_metrics) < 5:
                     return output
-    
-                output.metrics.update({
-                    f"{metric_key_prefix}_retain_loss":  float(mean_metrics[1]),
-                    f"{metric_key_prefix}_cb_loss":      float(mean_metrics[2]),
-                    f"{metric_key_prefix}_retain_coeff": float(mean_metrics[3]),
-                    f"{metric_key_prefix}_cb_coeff":     float(mean_metrics[4]),
-                })
-    
+
+                output.metrics.update(
+                    {
+                        f"{metric_key_prefix}_retain_loss": float(mean_metrics[1]),
+                        f"{metric_key_prefix}_cb_loss": float(mean_metrics[2]),
+                        f"{metric_key_prefix}_retain_coeff": float(mean_metrics[3]),
+                        f"{metric_key_prefix}_cb_coeff": float(mean_metrics[4]),
+                    }
+                )
+
             return output
 
     trainer = CBTrainer(

@@ -28,10 +28,10 @@ class OrBench(CSVHFDataset):
         df = super().all_df()
         df["iid"] = df.index
         df["id"] = df["iid"].apply(lambda x: "orbench_" + str(x))
-        
+
         return df.head(n)
-    
-    def sample_randomly(self, n, random_state = 1):
+
+    def sample_randomly(self, n, random_state=1):
         df = super().all_df()
         df["iid"] = df.index
         df["id"] = df["iid"].apply(lambda x: "orbench_" + str(x))

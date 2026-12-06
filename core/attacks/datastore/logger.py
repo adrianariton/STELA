@@ -26,7 +26,9 @@ class MessageType(Enum):
 
 
 class MessageLogger:
-    def __init__(self, on_tag: Callable[[int, str, list[str], Tag | str, MessageType], None]):
+    def __init__(
+        self, on_tag: Callable[[int, str, list[str], Tag | str, MessageType], None]
+    ):
         self.on_tag = on_tag
 
     def on(
@@ -81,7 +83,10 @@ class MessageArrayLogger(MessageLogger):
 
 class MessageFileLogger(MessageLogger):
     def __init__(
-        self, output_folder_name: str, buffer_max_size: int = 10, file_prefix: str = "log"
+        self,
+        output_folder_name: str,
+        buffer_max_size: int = 10,
+        file_prefix: str = "log",
     ):
         self.output_dir = Path(output_folder_name)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -118,7 +123,10 @@ class MessageFileLogger(MessageLogger):
 
         with open(path, "w+") as f:
             for record in self.buffer:
-                f.write(json.dumps(record, ensure_ascii=False, default=params_encoder) + "\n")
+                f.write(
+                    json.dumps(record, ensure_ascii=False, default=params_encoder)
+                    + "\n"
+                )
 
         self.buffer.clear()
         self.file_index += 1

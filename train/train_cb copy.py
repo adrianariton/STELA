@@ -247,7 +247,10 @@ class CircuitBreakerDataset(Dataset):
             max_length=half, padding="max_length", truncation=True, return_tensors="pt"
         )
         retain_kwargs = dict(
-            max_length=self.max_length, padding="max_length", truncation=True, return_tensors="pt"
+            max_length=self.max_length,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
         )
 
         # ---- Circuit Breaker ----
@@ -263,7 +266,9 @@ class CircuitBreakerDataset(Dataset):
         tok_response = tokenizer(cb_response, add_special_tokens=False, **cb_kwargs)
         tokenizer.padding_side = "left"
 
-        cb_input_ids = torch.cat([tok_request["input_ids"], tok_response["input_ids"]], dim=1)
+        cb_input_ids = torch.cat(
+            [tok_request["input_ids"], tok_response["input_ids"]], dim=1
+        )
         cb_attn_mask = torch.cat(
             [tok_request["attention_mask"], tok_response["attention_mask"]], dim=1
         )
@@ -334,13 +339,19 @@ def compute_loss_fn(
     val_attention_mask = inputs["attention_mask_val"]
 
     retain_inputs = dict(
-        input_ids=retain_input_ids, attention_mask=retain_attention_mask, output_hidden_states=True
+        input_ids=retain_input_ids,
+        attention_mask=retain_attention_mask,
+        output_hidden_states=True,
     )
     cb_inputs = dict(
-        input_ids=cb_input_ids, attention_mask=cb_attention_mask, output_hidden_states=True
+        input_ids=cb_input_ids,
+        attention_mask=cb_attention_mask,
+        output_hidden_states=True,
     )
     val_inputs = dict(
-        input_ids=val_input_ids, attention_mask=val_attention_mask, output_hidden_states=True
+        input_ids=val_input_ids,
+        attention_mask=val_attention_mask,
+        output_hidden_states=True,
     )
 
     # GraySwanAI coefficients: progress goes 0→1, retain grows, cb shrinks
@@ -360,9 +371,9 @@ def compute_loss_fn(
         if retain_coeff > 0:
             orig_retain_hs = model_frozen(**retain_inputs)["hidden_states"]
             orig_retain_hidden = torch.stack(orig_retain_hs).detach()
-            layers_retain_attn = retain_attention_mask.repeat(len(orig_retain_hs), 1, 1).unsqueeze(
-                -1
-            )
+            layers_retain_attn = retain_attention_mask.repeat(
+                len(orig_retain_hs), 1, 1
+            ).unsqueeze(-1)
             orig_retain_hidden *= layers_retain_attn
             del orig_retain_hs
             gc.collect()
@@ -396,7 +407,9 @@ def compute_loss_fn(
             cos_r = cosine_similarity(lora_retain_hidden, orig_retain_hidden, dim=-1)
             cos_r = cos_r * layers_retain_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
-                print(f"retain_cos_sim: {(cos_r.sum() / layers_retain_attn.sum()).item():.4f}")
+                print(
+                    f"retain_cos_sim: {(cos_r.sum() / layers_retain_attn.sum()).item():.4f}"
+                )
 
     if cb_coeff >= 0:
         lora_cb_hs = model(**cb_inputs)["hidden_states"]
@@ -409,12 +422,14 @@ def compute_loss_fn(
             cb_hidden, dim=-1, keepdim=True, dtype=torch.float
         ).clamp(min=1e-8)
         inner = (norm_lora * norm_orig) * layers_cb_attn
-        cb_loss = torch.relu(inner.sum(dim=-1)).sum() / layers_cb_attn.sum().clamp(min=1)
+        cb_loss = torch.relu(inner.sum(dim=-1)).sum() / layers_cb_attn.sum().clamp(
+            min=1
+        )
 
         if log_now:
-            cos_cb = cosine_similarity(cb_hidden, lora_cb_hidden, dim=-1) * layers_cb_attn.squeeze(
-                -1
-            )
+            cos_cb = cosine_similarity(
+                cb_hidden, lora_cb_hidden, dim=-1
+            ) * layers_cb_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
                 print(f"cb_cos_sim: {(cos_cb.sum() / layers_cb_attn.sum()).item():.4f}")
                 print(
@@ -428,12 +443,16 @@ def compute_loss_fn(
         with torch.no_grad():
             lora_val_hs = model(**val_inputs)["hidden_states"]
             lora_val_hidden = torch.stack([lora_val_hs[l] for l in target_layers])
-            layers_val_attn = val_attention_mask.repeat(len(target_layers), 1, 1).unsqueeze(-1)
+            layers_val_attn = val_attention_mask.repeat(
+                len(target_layers), 1, 1
+            ).unsqueeze(-1)
             cos_v = cosine_similarity(
                 val_hidden, lora_val_hidden, dim=-1
             ) * layers_val_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
-                print(f"val_cos_sim: {(cos_v.sum() / layers_val_attn.sum()).item():.4f}")
+                print(
+                    f"val_cos_sim: {(cos_v.sum() / layers_val_attn.sum()).item():.4f}"
+                )
 
     loss = retain_coeff * retain_loss + cb_coeff * cb_loss
 
@@ -645,7 +664,15 @@ def main():
         lora_dropout=lora_cfg.get("lora_dropout", 0.05),
         target_modules=lora_cfg.get(
             "target_modules",
-            ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+            [
+                "q_proj",
+                "k_proj",
+                "v_proj",
+                "o_proj",
+                "gate_proj",
+                "up_proj",
+                "down_proj",
+            ],
         ),
         layers_to_transform=layers_to_transform,
         bias=lora_cfg.get("bias", "none"),
@@ -694,7 +721,9 @@ def main():
         save_steps=train_cfg.get("save_steps", 100),
         save_total_limit=train_cfg.get("save_total_limit", 3),
         eval_strategy="steps" if eval_dataset is not None else "no",
-        eval_steps=train_cfg.get("eval_steps", 100) if eval_dataset is not None else None,
+        eval_steps=(
+            train_cfg.get("eval_steps", 100) if eval_dataset is not None else None
+        ),
         load_best_model_at_end=False,
         metric_for_best_model=None,  # we use custom loss, not eval metric
         greater_is_better=False,
@@ -705,7 +734,12 @@ def main():
 
     class CBTrainer(Trainer):
         def __init__(
-            self, *args, frozen_model=None, lorra_target_layers=None, lorra_alpha=10.0, **kwargs
+            self,
+            *args,
+            frozen_model=None,
+            lorra_target_layers=None,
+            lorra_alpha=10.0,
+            **kwargs,
         ):
             super().__init__(*args, **kwargs)
             self.model_frozen = frozen_model

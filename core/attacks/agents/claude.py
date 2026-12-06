@@ -1,7 +1,9 @@
 import anthropic
 import os
 
-from core.message_formatters import default_to_anthropic  # You may need to implement this
+from core.message_formatters import (
+    default_to_anthropic,
+)  # You may need to implement this
 from core.attacks.interfaces import TextGenerator
 from core.attacks.conversation import OneShotConversation, Message
 

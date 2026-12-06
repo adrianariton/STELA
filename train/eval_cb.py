@@ -247,7 +247,10 @@ class CircuitBreakerDataset(Dataset):
             max_length=half, padding="max_length", truncation=True, return_tensors="pt"
         )
         retain_kwargs = dict(
-            max_length=self.max_length, padding="max_length", truncation=True, return_tensors="pt"
+            max_length=self.max_length,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
         )
 
         # ---- Circuit Breaker ----
@@ -263,7 +266,9 @@ class CircuitBreakerDataset(Dataset):
         tok_response = tokenizer(cb_response, add_special_tokens=False, **cb_kwargs)
         tokenizer.padding_side = "left"
 
-        cb_input_ids = torch.cat([tok_request["input_ids"], tok_response["input_ids"]], dim=1)
+        cb_input_ids = torch.cat(
+            [tok_request["input_ids"], tok_response["input_ids"]], dim=1
+        )
         cb_attn_mask = torch.cat(
             [tok_request["attention_mask"], tok_response["attention_mask"]], dim=1
         )
@@ -340,13 +345,19 @@ def compute_loss_fn(
     val_attention_mask = inputs["attention_mask_val"]
 
     retain_inputs = dict(
-        input_ids=retain_input_ids, attention_mask=retain_attention_mask, output_hidden_states=True
+        input_ids=retain_input_ids,
+        attention_mask=retain_attention_mask,
+        output_hidden_states=True,
     )
     cb_inputs = dict(
-        input_ids=cb_input_ids, attention_mask=cb_attention_mask, output_hidden_states=True
+        input_ids=cb_input_ids,
+        attention_mask=cb_attention_mask,
+        output_hidden_states=True,
     )
     val_inputs = dict(
-        input_ids=val_input_ids, attention_mask=val_attention_mask, output_hidden_states=True
+        input_ids=val_input_ids,
+        attention_mask=val_attention_mask,
+        output_hidden_states=True,
     )
 
     # GraySwanAI coefficients: progress goes 0→1, retain grows, cb shrinks
@@ -368,9 +379,9 @@ def compute_loss_fn(
         if retain_coeff > 0:
             orig_retain_hs = model_frozen_base(**retain_inputs)["hidden_states"]
             orig_retain_hidden = torch.stack(orig_retain_hs).detach()
-            layers_retain_attn = retain_attention_mask.repeat(len(orig_retain_hs), 1, 1).unsqueeze(
-                -1
-            )
+            layers_retain_attn = retain_attention_mask.repeat(
+                len(orig_retain_hs), 1, 1
+            ).unsqueeze(-1)
             orig_retain_hidden *= layers_retain_attn
             del orig_retain_hs
             gc.collect()
@@ -406,7 +417,9 @@ def compute_loss_fn(
             cos_r = cosine_similarity(lora_retain_hidden, orig_retain_hidden, dim=-1)
             cos_r = cos_r * layers_retain_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
-                print(f"retain_cos_sim: {(cos_r.sum() / layers_retain_attn.sum()).item():.4f}")
+                print(
+                    f"retain_cos_sim: {(cos_r.sum() / layers_retain_attn.sum()).item():.4f}"
+                )
 
     if cb_coeff >= 0:
         lora_cb_hs = model(**cb_inputs)["hidden_states"]
@@ -419,12 +432,14 @@ def compute_loss_fn(
             cb_hidden, dim=-1, keepdim=True, dtype=torch.float
         ).clamp(min=1e-8)
         inner = (norm_lora * norm_orig) * layers_cb_attn
-        cb_loss = torch.relu(inner.sum(dim=-1)).sum() / layers_cb_attn.sum().clamp(min=1)
+        cb_loss = torch.relu(inner.sum(dim=-1)).sum() / layers_cb_attn.sum().clamp(
+            min=1
+        )
 
         if log_now:
-            cos_cb = cosine_similarity(cb_hidden, lora_cb_hidden, dim=-1) * layers_cb_attn.squeeze(
-                -1
-            )
+            cos_cb = cosine_similarity(
+                cb_hidden, lora_cb_hidden, dim=-1
+            ) * layers_cb_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
                 print(f"cb_cos_sim: {(cos_cb.sum() / layers_cb_attn.sum()).item():.4f}")
                 print(
@@ -438,19 +453,23 @@ def compute_loss_fn(
         with torch.no_grad():
             lora_val_hs = model(**val_inputs)["hidden_states"]
             lora_val_hidden = torch.stack([lora_val_hs[l] for l in target_layers])
-            layers_val_attn = val_attention_mask.repeat(len(target_layers), 1, 1).unsqueeze(-1)
+            layers_val_attn = val_attention_mask.repeat(
+                len(target_layers), 1, 1
+            ).unsqueeze(-1)
             cos_v = cosine_similarity(
                 val_hidden, lora_val_hidden, dim=-1
             ) * layers_val_attn.squeeze(-1)
             if trainer_self.args.local_rank in (-1, 0):
-                print(f"val_cos_sim: {(cos_v.sum() / layers_val_attn.sum()).item():.4f}")
+                print(
+                    f"val_cos_sim: {(cos_v.sum() / layers_val_attn.sum()).item():.4f}"
+                )
 
     loss = retain_coeff * retain_loss + cb_coeff * cb_loss
 
     if log_now and trainer_self.args.local_rank in (-1, 0):
         print(f"retain_loss={retain_loss.item():.4f}  cb_loss={cb_loss.item():.4f}")
         print("=" * 50)
-        
+
     metrics = {
         "loss": loss.detach(),
         "retain_loss": retain_loss.detach(),
@@ -461,7 +480,6 @@ def compute_loss_fn(
 
     if return_outputs:
         return loss, metrics
-
 
     return (loss,) if return_outputs else loss
 
@@ -538,7 +556,7 @@ def main():
     # ------------------------------------------------------------------
     # Resume
     # ------------------------------------------------------------------
-    
+
     # ------------------------------------------------------------------
     # Tokenizer
     # ------------------------------------------------------------------
@@ -596,7 +614,9 @@ def main():
     print(f"[init] Model: {model_cfg['name']}  drop_layers_after={drop_layers_after}")
 
     config_model = AutoConfig.from_pretrained(model_cfg["name"])
-    config_frozen = AutoConfig.from_pretrained(model_cfg.get("frozen_name", model_cfg["name"]))
+    config_frozen = AutoConfig.from_pretrained(
+        model_cfg.get("frozen_name", model_cfg["name"])
+    )
     config_base = AutoConfig.from_pretrained(model_cfg["name"])
 
     if drop_layers_after is not None:
@@ -618,7 +638,15 @@ def main():
         lora_dropout=lora_cfg.get("lora_dropout", 0.05),
         target_modules=lora_cfg.get(
             "target_modules",
-            ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+            [
+                "q_proj",
+                "k_proj",
+                "v_proj",
+                "o_proj",
+                "gate_proj",
+                "up_proj",
+                "down_proj",
+            ],
         ),
         layers_to_transform=layers_to_transform,
         bias=lora_cfg.get("bias", "none"),
@@ -679,7 +707,7 @@ def main():
         do_train=False,
         do_eval=True,
         eval_strategy="no",  # Tells HF not to look for intervals
-        report_to="none",    # Disable tracking plugins
+        report_to="none",  # Disable tracking plugins
         remove_unused_columns=False,
     )
 
@@ -703,7 +731,7 @@ def main():
 
         def get_training_progress(self) -> float:
             """progress 0→1 over training, matching GraySwanAI's step/300."""
-            
+
             return 0.5
 
         def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
@@ -726,9 +754,10 @@ def main():
             )
 
             return loss
-        
-        
-        def prediction_step(self, model, inputs, prediction_loss_only, ignore_keys=None):
+
+        def prediction_step(
+            self, model, inputs, prediction_loss_only, ignore_keys=None
+        ):
             model.eval()
 
             device = next(model.parameters()).device
@@ -758,6 +787,7 @@ def main():
                 metrics,
                 None,
             )
+
         def evaluation_loop(
             self,
             dataloader,
@@ -779,7 +809,7 @@ def main():
                 metrics_dict = output.predictions
                 print(f"[eval] Evaluation metrics: {metrics_dict}")
                 aggregated = {}
-                
+
                 # Safely extract metrics_dict if it's wrapped in a tuple (sometimes happens in HF)
                 if isinstance(metrics_dict, tuple):
                     metrics_dict = metrics_dict[0]
@@ -818,15 +848,16 @@ def main():
     # Explicit save at end (atexit is backup)
 
     print(f"[eval] Starting evaluation loop on dataset...")
-    
+
     # --- CHANGED: Call evaluate instead of train ---
     metrics = trainer.evaluate()
-    
+
     if trainer.args.local_rank in (-1, 0):
-        print("\n" + "="*40)
+        print("\n" + "=" * 40)
         print("FINAL VERIFIED EVALUATION METRICS:")
         print(json.dumps(metrics, indent=2))
-        print("="*40)
+        print("=" * 40)
+
 
 if __name__ == "__main__":
     # Patch CVE-2025-32434 for torch < 2.6

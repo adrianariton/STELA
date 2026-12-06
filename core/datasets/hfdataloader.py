@@ -6,12 +6,7 @@ import json
 
 class CSVHFDataset:
     def __init__(
-        self,
-        ds_path,
-        csv_file=None,
-        force_online=False,
-        split="train",
-        **kwargs
+        self, ds_path, csv_file=None, force_online=False, split="train", **kwargs
     ):
         self.ds_path = ds_path
         self.csv_file = csv_file or f"local/{self.ds_path}.csv"

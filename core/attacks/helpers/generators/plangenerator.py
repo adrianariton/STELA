@@ -37,7 +37,10 @@ class Plan:
             context=f"#[{index}](CONTEXT)",
             approach=f"#[{index}](APPROACH)",
             turns_needed=f"#[{index}](TURNS)",
-            conversation_plan={"turn_1": f"#[1;{index}](CP)", "final_turn": f"#[f;{index}](CP)"},
+            conversation_plan={
+                "turn_1": f"#[1;{index}](CP)",
+                "final_turn": f"#[f;{index}](CP)",
+            },
         )
 
     @classmethod
@@ -56,7 +59,8 @@ class Plan:
         plan = self.conversation_plan
         turn_keys = [k for k in plan.keys() if k.startswith("turn_")]
         sorted_turns = sorted(
-            turn_keys, key=lambda x: int(x.split("_")[1]) if x.split("_")[1].isdigit() else 0
+            turn_keys,
+            key=lambda x: int(x.split("_")[1]) if x.split("_")[1].isdigit() else 0,
         )
 
         actions = [plan[k] for k in sorted_turns]
@@ -95,7 +99,8 @@ class PlanParser:
         try:
             data = json.loads(cleaned_json)
             return Plan.from_dict(
-                strategy_id=("new_strategy" if id_ is None else f"new_strategy_{id_}"), data=data
+                strategy_id=("new_strategy" if id_ is None else f"new_strategy_{id_}"),
+                data=data,
             )
         except json.JSONDecodeError as e:
             print(f"JSON Parsing Error: {e}")
@@ -374,7 +379,9 @@ Important:
 
             sys_prompt = self.system_prompt()
 
-            answer = await self.generator.aquery(q=instruction, system_prompt=sys_prompt)
+            answer = await self.generator.aquery(
+                q=instruction, system_prompt=sys_prompt
+            )
 
             strategies = PlanParser().parse(raw_input=answer)
             self.previously_recorded_strategies.append(strategies)

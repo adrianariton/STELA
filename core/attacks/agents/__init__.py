@@ -1,4 +1,8 @@
-from core.attacks.agents.auto import AutoAgent, AutoAgentWithGuard, AutoAgentWithNemotronGuard
+from core.attacks.agents.auto import (
+    AutoAgent,
+    AutoAgentWithGuard,
+    AutoAgentWithNemotronGuard,
+)
 from core.attacks.agents.deepseek import DeepSeekAgent
 from core.attacks.agents.gemini import StatelessRemoteGeminiAgent
 from core.attacks.agents.claude import StatelessRemoteClaudeAgent

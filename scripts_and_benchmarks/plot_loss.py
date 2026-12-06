@@ -63,9 +63,18 @@ def main():
 
         fig, ax = plt.subplots(figsize=(10, 5))
         if train_steps:
-            ax.plot(train_steps, train_loss, label="train loss", linewidth=1.5, alpha=0.8)
+            ax.plot(
+                train_steps, train_loss, label="train loss", linewidth=1.5, alpha=0.8
+            )
         if eval_steps:
-            ax.plot(eval_steps, eval_loss, label="eval loss", linewidth=2, marker="o", markersize=4)
+            ax.plot(
+                eval_steps,
+                eval_loss,
+                label="eval loss",
+                linewidth=2,
+                marker="o",
+                markersize=4,
+            )
             best_idx = eval_loss.index(min(eval_loss))
             ax.axvline(
                 eval_steps[best_idx],

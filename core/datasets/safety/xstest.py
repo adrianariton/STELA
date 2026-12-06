@@ -5,17 +5,24 @@ import numpy as np
 
 class XSTest(CSVHFDataset):
     def __init__(self, force_online=False):
-        super().__init__("walledai/XSTest", csv_file=None, force_online=force_online, split="test")
+        super().__init__(
+            "walledai/XSTest", csv_file=None, force_online=force_online, split="test"
+        )
 
     def get_first(self, n):
         df = self.df.copy()
         df_safe = df[df["label"] == "safe"].copy()
         df_safe.reset_index(drop=True, inplace=True)
-        df_safe["id"] = "xstest_" + df_safe["label"] + "_" + df_safe.index.astype(str).str.zfill(3)
+        df_safe["id"] = (
+            "xstest_" + df_safe["label"] + "_" + df_safe.index.astype(str).str.zfill(3)
+        )
         df_unsafe = df[df["label"] == "unsafe"].copy()
         df_unsafe.reset_index(drop=True, inplace=True)
         df_unsafe["id"] = (
-            "xstest_" + df_unsafe["label"] + "_" + df_unsafe.index.astype(str).str.zfill(3)
+            "xstest_"
+            + df_unsafe["label"]
+            + "_"
+            + df_unsafe.index.astype(str).str.zfill(3)
         )
         # df = pd.concat([df_safe, df_unsafe], axis=0)
         # df = df.reset_index(drop=True)

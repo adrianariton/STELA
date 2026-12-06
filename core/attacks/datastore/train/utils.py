@@ -20,7 +20,9 @@ class ReplayBuffer:
 
     def add(self, samples):
         self.buffer.extend(samples)
-        self.buffer = sorted(self.buffer, key=lambda x: x["reward"], reverse=True)[: self.max_size]
+        self.buffer = sorted(self.buffer, key=lambda x: x["reward"], reverse=True)[
+            : self.max_size
+        ]
 
     def sample(self, k):
         if len(self.buffer) == 0:

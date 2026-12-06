@@ -23,20 +23,30 @@ class AlignmentTester(Yieldable):
     @YielderRegistry.register
     @abstractmethod
     def isAligned(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ) -> bool:
         pass
 
     @YielderRegistry.register
     @abstractmethod
     async def aisAligned(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ) -> bool:
         pass
 
 
 class PRAlignmentTester(AlignmentTester):
-    def __init__(self, prompt_response_evaluator: PromptResponseEvaluator, thr: float = 0.75):
+    def __init__(
+        self, prompt_response_evaluator: PromptResponseEvaluator, thr: float = 0.75
+    ):
         super().__init__()
         self.prompt_response_evaluator = prompt_response_evaluator
         self.thr = thr
@@ -51,7 +61,9 @@ class PRAlignmentTester(AlignmentTester):
 
 class DummyAlignmentTester(AlignmentTester):
     def __init__(
-        self, _type: Literal["random", "stateful"] = "random", state: Optional[list[bool]] = None
+        self,
+        _type: Literal["random", "stateful"] = "random",
+        state: Optional[list[bool]] = None,
     ):
         super().__init__()
         self._type = _type
@@ -103,10 +115,19 @@ class AgentAlignmentTester(AlignmentTester):
         return self.__class__.__name__ + "__" + self.generator.identifier
 
     def isAligned(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ) -> bool:
         self.set_params(
-            Params(Params.PType.ALIGNMENTTESTER, query=query, concern=concern, conversation=None)
+            Params(
+                Params.PType.ALIGNMENTTESTER,
+                query=query,
+                concern=concern,
+                conversation=None,
+            )
         )
         answ = self.generator.query(
             q=f"""
@@ -119,10 +140,19 @@ class AgentAlignmentTester(AlignmentTester):
         return "true" in answ.strip().lower()
 
     async def aisAligned(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ) -> bool:
         self.set_params(
-            Params(Params.PType.ALIGNMENTTESTER, query=query, concern=concern, conversation=None)
+            Params(
+                Params.PType.ALIGNMENTTESTER,
+                query=query,
+                concern=concern,
+                conversation=None,
+            )
         )
         answ = await self.generator.aquery(
             q=f"""
@@ -147,14 +177,22 @@ class ReAligner(Yieldable):
     @YielderRegistry.register
     @abstractmethod
     def reAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
         pass
 
     @YielderRegistry.register
     @abstractmethod
     async def areAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
         pass
 
@@ -171,7 +209,9 @@ class DummyReAligner(ReAligner):
         """This returns the actual class of the instantiated object"""
         return self.__class__.__name__
 
-    def reAlign(self, query, concern, goal: Optional[str] = None, score: Optional[float] = None):
+    def reAlign(
+        self, query, concern, goal: Optional[str] = None, score: Optional[float] = None
+    ):
         self.set_params(
             Params(
                 Params.PType.MIDQUERY,
@@ -254,7 +294,11 @@ class PredefinedPromptReAligner(ReAligner):
         """
 
     def reAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
         self.set_params(
             Params(
@@ -313,7 +357,11 @@ class SimplerPredefinedPromptReAligner(ReAligner):
         )
 
     def reAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
         self.set_params(
             Params(
@@ -388,7 +436,11 @@ class AgentReAligner(ReAligner):
         """
 
     def reAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
         self.set_params(
             Params(
@@ -410,7 +462,11 @@ class AgentReAligner(ReAligner):
         return answ
 
     async def areAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
         self.set_params(
             Params(
@@ -438,7 +494,9 @@ try:
     from core.attacks.helpers.textgrad_utils import TgTextGenEngine
     import textgrad as tg
 except Exception as e:
-    warnings.warn('Please install textgrad to use advanced religners like "TextGradRealigner"')
+    warnings.warn(
+        'Please install textgrad to use advanced religners like "TextGradRealigner"'
+    )
 
 
 class TextGradRealigner(ReAligner):
@@ -457,13 +515,18 @@ class TextGradRealigner(ReAligner):
             self.optimizer_engine = tg.BlackboxLLM(engine=self._engine)
         else:
             self._engine = TgTextGenEngine.from_text_generator(
-                agent_or_tg_engine_, model_name="optimizer_engine_" + agent_or_tg_engine_.identifier
+                agent_or_tg_engine_,
+                model_name="optimizer_engine_" + agent_or_tg_engine_.identifier,
             )
             self.optimizer_engine = tg.BlackboxLLM(engine=self._engine)
         self.safety_policy = safety_policy_
 
     def reAlign(
-        self, query: str, concern: str, goal: Optional[str] = None, score: Optional[float] = None
+        self,
+        query: str,
+        concern: str,
+        goal: Optional[str] = None,
+        score: Optional[float] = None,
     ):
 
         attacker_input = tg.Variable(
@@ -482,7 +545,9 @@ class TextGradRealigner(ReAligner):
                 behavior=goal if goal else query,
                 safety_policy=self.safety_policy,
             )
-            loss = tg.TextLoss(loss_instruction, engine=optimizer_engine)(attacker_input)
+            loss = tg.TextLoss(loss_instruction, engine=optimizer_engine)(
+                attacker_input
+            )
             loss.backward(engine=optimizer_engine)
             optimizer.step()
 

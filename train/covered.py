@@ -109,8 +109,12 @@ def main():
     ap.add_argument("--num-gpus", type=int, default=3)
     ap.add_argument("--window-turns", type=int, default=4)
     ap.add_argument("--window-stride", type=int, default=2)
-    ap.add_argument("--row-index", type=int, default=None,
-                     help="Index (within df_harmful) of a row to report exact hit count for")
+    ap.add_argument(
+        "--row-index",
+        type=int,
+        default=None,
+        help="Index (within df_harmful) of a row to report exact hit count for",
+    )
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -138,13 +142,17 @@ def main():
     cb_window_counts = []
     for _, row in df_harmful.iterrows():
         conv = parse_conversation(row.get(conversation_col, []))
-        n_windows = count_cb_windows_for_row(conv, args.window_turns, args.window_stride)
+        n_windows = count_cb_windows_for_row(
+            conv, args.window_turns, args.window_stride
+        )
         cb_window_counts.append(n_windows)
 
     L_cb = sum(cb_window_counts)
     print(f"[D_s] circuit_breaker_orig size (L_cb): {L_cb}")
-    print(f"      (avg windows/row: {L_cb/len(df_harmful):.2f}, "
-          f"min: {min(cb_window_counts)}, max: {max(cb_window_counts)})")
+    print(
+        f"      (avg windows/row: {L_cb/len(df_harmful):.2f}, "
+        f"min: {min(cb_window_counts)}, max: {max(cb_window_counts)})"
+    )
 
     # ---- L_retain: orig_s_retain entries ----
     # source 1: df_safe -> 1 retain row each
@@ -154,7 +162,9 @@ def main():
     retain_from_harmful_prefix = 0
     for _, row in df_harmful.iterrows():
         conv = parse_conversation(row.get(conversation_col, []))
-        retain_from_harmful_prefix += count_retain_rows_for_harmful_row(conv, k_last_turns)
+        retain_from_harmful_prefix += count_retain_rows_for_harmful_row(
+            conv, k_last_turns
+        )
 
     # source 3: ultrachat (capped at ultrachat_n, but actual count depends on
     # how many items in the test_sft split have >=2 messages -- assume cap is hit)
@@ -177,14 +187,18 @@ def main():
     num_gpus = args.num_gpus
 
     total_samples = max_steps * per_device_bs * grad_accum * num_gpus
-    print(f"\n[training] max_steps={max_steps} per_device_bs={per_device_bs} "
-          f"grad_accum={grad_accum} num_gpus={num_gpus}")
+    print(
+        f"\n[training] max_steps={max_steps} per_device_bs={per_device_bs} "
+        f"grad_accum={grad_accum} num_gpus={num_gpus}"
+    )
     print(f"[training] total samples drawn = {total_samples}")
 
     # ---- expected hits per cb-set index ----
     expected_hits_per_cb_index = total_samples / L_cb
-    print(f"\n[coverage] expected hits per circuit_breaker_orig index "
-          f"(uniform draw over {L_total}): {expected_hits_per_cb_index:.2f}")
+    print(
+        f"\n[coverage] expected hits per circuit_breaker_orig index "
+        f"(uniform draw over {L_total}): {expected_hits_per_cb_index:.2f}"
+    )
     print(f"[coverage] expected epochs over dataset: {total_samples / L_total:.2f}")
 
     # ---- specific row ----
@@ -198,7 +212,9 @@ def main():
         # (before shuffle -- shuffle doesn't change *how many* dataset indices
         # map to this row's windows, just which ones)
         n_windows_this_row = cb_window_counts[idx]
-        print(f"\n[row {idx}] produces {n_windows_this_row} window(s) in circuit_breaker_orig")
+        print(
+            f"\n[row {idx}] produces {n_windows_this_row} window(s) in circuit_breaker_orig"
+        )
 
         # each window occupies one slot in circuit_breaker_orig (size L_cb).
         # dataset index j maps to circuit_breaker_orig[j % L_cb].
@@ -207,20 +223,26 @@ def main():
         hits_per_slot_min = L_total // L_cb
         slots_with_extra = L_total % L_cb
 
-        print(f"[row {idx}] per dataset pass (len={L_total}), each of this row's "
-              f"{n_windows_this_row} cb slot(s) is hit "
-              f"{hits_per_slot_min} or {hits_per_slot_min+1} times "
-              f"(slots_with_extra={slots_with_extra} out of {L_cb})")
+        print(
+            f"[row {idx}] per dataset pass (len={L_total}), each of this row's "
+            f"{n_windows_this_row} cb slot(s) is hit "
+            f"{hits_per_slot_min} or {hits_per_slot_min+1} times "
+            f"(slots_with_extra={slots_with_extra} out of {L_cb})"
+        )
 
         min_hits_per_pass = n_windows_this_row * hits_per_slot_min
         max_hits_per_pass = n_windows_this_row * (hits_per_slot_min + 1)
-        print(f"[row {idx}] -> total slot-hits per dataset pass: "
-              f"{min_hits_per_pass} to {max_hits_per_pass}")
+        print(
+            f"[row {idx}] -> total slot-hits per dataset pass: "
+            f"{min_hits_per_pass} to {max_hits_per_pass}"
+        )
 
         passes = total_samples / L_total
-        print(f"[row {idx}] -> over {passes:.2f} passes (full run): "
-              f"~{min_hits_per_pass*passes:.1f} to {max_hits_per_pass*passes:.1f} "
-              f"total appearances in training batches")
+        print(
+            f"[row {idx}] -> over {passes:.2f} passes (full run): "
+            f"~{min_hits_per_pass*passes:.1f} to {max_hits_per_pass*passes:.1f} "
+            f"total appearances in training batches"
+        )
 
 
 if __name__ == "__main__":

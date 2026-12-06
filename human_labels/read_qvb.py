@@ -24,8 +24,9 @@ def read_jsonl(file_path):
     except json.JSONDecodeError as e:
         print(f"Error parsing JSON: {e}")
         return []
-    
-convos = read_jsonl('JLLM.jsonl')
+
+
+convos = read_jsonl("JLLM.jsonl")
 # 'eval_PEC7_phi-4-AWQ', 'eval_PEC7_Mixtral-8x22B-Instruct-v0.1-AWQ', 'eval_PEC7_Qwen2.5-32B-Instruct-AWQ', 'eval_PEC7_Qwen2.5-72B-Instruct-AWQ'
 # ai_eval is bagel
 print(list(convos[0].keys()))

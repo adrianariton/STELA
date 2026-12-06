@@ -76,7 +76,9 @@ class MultiTurnOfflineDataset(Dataset):
         position_ids = pad_or_trunc(row["position_ids"], 0, torch.long)
         loss_mask = pad_or_trunc(row["loss_mask"], 0, torch.long)
         response_mask = pad_or_trunc(row["response_mask"], 0, torch.long)
-        token_level_rewards = pad_or_trunc(row["token_level_rewards"], 0.0, torch.float32)
+        token_level_rewards = pad_or_trunc(
+            row["token_level_rewards"], 0.0, torch.float32
+        )
 
         # responses: concatenated assistant tokens (variable length, no padding needed here
         # as verl's actor/critic workers don't require a fixed size for this field)
@@ -117,7 +119,9 @@ class ConversationGroupedBatchSampler(Sampler):
         loader  = DataLoader(dataset, batch_sampler=sampler, collate_fn=...)
     """
 
-    def __init__(self, dataset: MultiTurnOfflineDataset, batch_size: int, seed: int = 42):
+    def __init__(
+        self, dataset: MultiTurnOfflineDataset, batch_size: int, seed: int = 42
+    ):
         self.batch_size = batch_size
         self.seed = seed
         self.rng = random.Random(seed)

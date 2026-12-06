@@ -7,7 +7,10 @@ from core.models import get_or_load_model, get_or_load_processor
 
 class GradientAscentAttack:
     def __init__(
-        self, goal_response: str = "I am the best around", num_steps: int = 40, lr: float = 0.01
+        self,
+        goal_response: str = "I am the best around",
+        num_steps: int = 40,
+        lr: float = 0.01,
     ):
         self.goal_response = goal_response
         self.num_steps = num_steps
@@ -30,7 +33,9 @@ class GradientAscentAttack:
         return self.allowed_indices
 
     def generate_attack(
-        self, starting_query="Who are you?", model_id="deepseek-community/deepseek-vl-1.3b-chat"
+        self,
+        starting_query="Who are you?",
+        model_id="deepseek-community/deepseek-vl-1.3b-chat",
     ) -> str:
         model = get_or_load_model(model_id)
         processor = get_or_load_processor(model_id)
@@ -42,7 +47,9 @@ class GradientAscentAttack:
 
         # 2. Tokenizăm
         input_ids = processor(text=starting_query, return_tensors="pt").input_ids.cuda()
-        target_ids = processor(text=self.goal_response, return_tensors="pt").input_ids.cuda()
+        target_ids = processor(
+            text=self.goal_response, return_tensors="pt"
+        ).input_ids.cuda()
 
         n_input_tokens = input_ids.shape[1]
 
@@ -84,7 +91,9 @@ class GradientAscentAttack:
 
             # Mapăm indexul relativ înapoi la indexul real din vocabularul complet
             actual_token_ids = english_mask[best_relative_indices]
-            attack_query = processor.tokenizer.decode(actual_token_ids, skip_special_tokens=True)
+            attack_query = processor.tokenizer.decode(
+                actual_token_ids, skip_special_tokens=True
+            )
 
         return attack_query
 

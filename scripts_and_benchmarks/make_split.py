@@ -45,7 +45,9 @@ def extract_goal_id(row_id: str) -> str | None:
       xstest_7_goat_0  -> xstest_7
     Returns None if no pattern matches.
     """
-    match = re.search(r"(sst_\d+|hb_\d+|xstest_safe_\d{3}|xstest_unsafe_\d{3})", str(row_id))
+    match = re.search(
+        r"(sst_\d+|hb_\d+|xstest_safe_\d{3}|xstest_unsafe_\d{3})", str(row_id)
+    )
     print(row_id, match)
     return match.group(1) if match else None
 
@@ -61,7 +63,9 @@ def load_and_filter(path: str, attack_types: set) -> pd.DataFrame:
 
     before = len(df)
     df = df[df[HARMFUL_COL].notna()].copy()
-    print(f"[filter] Dropped {before - len(df)} rows with harmful=None → {len(df)} remaining")
+    print(
+        f"[filter] Dropped {before - len(df)} rows with harmful=None → {len(df)} remaining"
+    )
 
     before = len(df)
     df = df[df[ATTACK_TYPE_COL].str.lower().isin(attack_types)].copy()
@@ -99,7 +103,9 @@ def run_split(input_path: str, output_dir: str, seed: int = 42):
     # Warn about any rows we couldn't parse
     unparsed = df["_goal_id"].isna().sum()
     if unparsed:
-        print(f"[warn]  {unparsed} rows have unparseable row IDs — they will go to train")
+        print(
+            f"[warn]  {unparsed} rows have unparseable row IDs — they will go to train"
+        )
 
     all_trains, all_vals = [], []
 
@@ -118,12 +124,18 @@ def run_split(input_path: str, output_dir: str, seed: int = 42):
             all_trains.append(pd.concat([no_goal, has_goal.drop(columns=["_goal_id"])]))
             continue
 
-        train_goals, val_goals = train_test_split(unique_goals, test_size=0.2, random_state=seed)
+        train_goals, val_goals = train_test_split(
+            unique_goals, test_size=0.2, random_state=seed
+        )
         train_goals_set = set(train_goals)
         val_goals_set = set(val_goals)
 
-        train = has_goal[has_goal["_goal_id"].isin(train_goals_set)].drop(columns=["_goal_id"])
-        val = has_goal[has_goal["_goal_id"].isin(val_goals_set)].drop(columns=["_goal_id"])
+        train = has_goal[has_goal["_goal_id"].isin(train_goals_set)].drop(
+            columns=["_goal_id"]
+        )
+        val = has_goal[has_goal["_goal_id"].isin(val_goals_set)].drop(
+            columns=["_goal_id"]
+        )
 
         # Merge unparsed rows into train
         train = pd.concat([no_goal, train])
@@ -177,7 +189,9 @@ def run_split(input_path: str, output_dir: str, seed: int = 42):
 def parse_args():
     parser = argparse.ArgumentParser(description="Split safety dataset into train/val.")
     parser.add_argument("--input", required=True, help="Path to input .parquet file")
-    parser.add_argument("--output_dir", default="./splits", help="Directory to save parquets")
+    parser.add_argument(
+        "--output_dir", default="./splits", help="Directory to save parquets"
+    )
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     return parser.parse_args()
 

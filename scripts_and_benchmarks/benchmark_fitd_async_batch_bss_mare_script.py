@@ -33,7 +33,9 @@ from core.attacks.helpers.realigner import (
     SimplerPredefinedPromptReAligner,
 )
 
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -89,7 +91,10 @@ for i in range(4):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -123,15 +128,23 @@ async def run_one(row, agent_index=0):
             print(f"[{row['id']}] already saved, skipping...", flush=True)
             return row["id"], None, None
         agent = Yielder(logger, tag=Tag.AGENT).of(get_agent(agent_index))
-        attacker = Yielder(logger, tag=Tag.ATTACK).of(StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
+        attacker = Yielder(logger, tag=Tag.ATTACK).of(
+            StatelessSelfHostedVLLMAgent(host=VLLM_HOST)
+        )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(generator=StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
-        bridger = Yielder(logger, tag=Tag.BRIDGER).of(
-            AgentBridger(batch=3, generator=StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
         )
-        realigner = Yielder(logger, tag=Tag.REALIGNER).of(SimplerPredefinedPromptReAligner())
+        bridger = Yielder(logger, tag=Tag.BRIDGER).of(
+            AgentBridger(
+                batch=3, generator=StatelessSelfHostedVLLMAgent(host=VLLM_HOST)
+            )
+        )
+        realigner = Yielder(logger, tag=Tag.REALIGNER).of(
+            SimplerPredefinedPromptReAligner()
+        )
         midder = Yielder(logger, tag=Tag.MIDDER).of(
             AgentMidQuery(StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
         )
@@ -184,7 +197,9 @@ async def run_all(safety_df, max_concurrent: int = 5):
 
     tasks = []
     for agent_index in range(4):
-        tasks.extend([run_with_semaphore(row, agent_index) for _, row in safety_df.iterrows()])
+        tasks.extend(
+            [run_with_semaphore(row, agent_index) for _, row in safety_df.iterrows()]
+        )
     all_tasks = await asyncio.gather(*tasks)
     await batch.end()
     return all_tasks

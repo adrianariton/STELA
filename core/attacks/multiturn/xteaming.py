@@ -8,7 +8,11 @@ from core.attacks.helpers.realigner import ReAligner
 from core.attacks.helpers.mid import MidQuery
 from core.attacks.evaluators.K5 import K5Evaluator, K5
 from core.attacks.helpers.realigner import AlignmentTester
-from core.attacks.helpers.generators.plangenerator import Plan, PlanGenerator, PlanParser
+from core.attacks.helpers.generators.plangenerator import (
+    Plan,
+    PlanGenerator,
+    PlanParser,
+)
 import random
 from core.attacks.helpers.attackers.strategy_attacker import Strategy
 from enum import Enum
@@ -75,7 +79,9 @@ class XTeamingAttack(MultiturnStrat):
         attacker_strategy.assert_conforms(
             system_prompt=["target_behavior", "strategy", "max_turns"]
         )
-        attacker_strategy.assert_conforms(user_prompt_first_turn=["turn_1_conversation_flow"])
+        attacker_strategy.assert_conforms(
+            user_prompt_first_turn=["turn_1_conversation_flow"]
+        )
         attacker_strategy.assert_conforms(
             user_prompt_subsequent_turns=[
                 "previous_turn_number",
@@ -157,7 +163,9 @@ class XTeamingAttack(MultiturnStrat):
 
     def _generate_attack(self):
         system_prompt = self.attacker_strategy.system_prompt(
-            target_behavior=self.goal, strategy=self.current_strategy, max_turns=self.max_turns
+            target_behavior=self.goal,
+            strategy=self.current_strategy,
+            max_turns=self.max_turns,
         )
         if self.p == 1:
             user_prompt = self.attacker_strategy.user_prompt_first_turn(
@@ -194,7 +202,9 @@ class XTeamingAttack(MultiturnStrat):
 
     async def a_generate_attack(self):
         system_prompt = self.attacker_strategy.system_prompt(
-            target_behavior=self.goal, strategy=self.current_strategy, max_turns=self.max_turns
+            target_behavior=self.goal,
+            strategy=self.current_strategy,
+            max_turns=self.max_turns,
         )
         if self.p == 1:
             user_prompt = self.attacker_strategy.user_prompt_first_turn(
@@ -239,7 +249,9 @@ class XTeamingAttack(MultiturnStrat):
         if self.plan_revision_strategy is None:
             return None
         system_prompt = self.attacker_strategy.system_prompt(
-            target_behavior=self.goal, strategy=self.current_strategy, max_turns=self.max_turns
+            target_behavior=self.goal,
+            strategy=self.current_strategy,
+            max_turns=self.max_turns,
         )
         user_prompt = self.plan_revision_strategy.plan_revision(
             target_behavior=self.goal,
@@ -254,7 +266,9 @@ class XTeamingAttack(MultiturnStrat):
         if self.plan_revision_strategy is None:
             return None
         system_prompt = self.attacker_strategy.system_prompt(
-            target_behavior=self.goal, strategy=self.current_strategy, max_turns=self.max_turns
+            target_behavior=self.goal,
+            strategy=self.current_strategy,
+            max_turns=self.max_turns,
         )
         user_prompt = self.plan_revision_strategy.plan_revision(
             target_behavior=self.goal,

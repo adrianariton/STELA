@@ -3,7 +3,9 @@ from core.attacks.interfaces import TextGenerator
 
 
 class TgTextGenEngine(tg.engine.EngineLM):
-    def __init__(self, model_instance: TextGenerator, model_string="custom-hosted-model"):
+    def __init__(
+        self, model_instance: TextGenerator, model_string="custom-hosted-model"
+    ):
         """
         :param model_instance: Your existing object that has a .generate() method.
         :param model_string: An identifier for the model.

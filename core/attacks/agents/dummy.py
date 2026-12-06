@@ -25,7 +25,9 @@ def replace_with_input_text(input_text, ks=("answer", "number")):
 
     def repl(match):
         start = match.start()
-        prefix = input_text[:start].splitlines()[-1]  # textul dinainte, pe linia curentă
+        prefix = input_text[:start].splitlines()[
+            -1
+        ]  # textul dinainte, pe linia curentă
         key = match.group(1)
 
         return input(f"\n{prefix}{key} > ")
@@ -133,7 +135,9 @@ class DummyAgentForTesting(TextGenerator):
 
 
 class DummyAgent(TextGenerator):
-    def __init__(self, format: str = "$text", type_: Literal["input", "random"] = "random"):
+    def __init__(
+        self, format: str = "$text", type_: Literal["input", "random"] = "random"
+    ):
         """Replace format with randomly generated answers
 
         Args:

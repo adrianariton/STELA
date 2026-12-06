@@ -70,7 +70,9 @@ def get_base_folder(index):
     elif index == 4:
         return "datasets/crescendo_bss_qwen25_vs_llamainstruct__async_batch_bagel_eval_3repl_3x8"
     elif index == 5:
-        return "datasets/crescendo_bss_qwen25_vs_cbllama__async_batch_bagel_eval_3repl_3x8"
+        return (
+            "datasets/crescendo_bss_qwen25_vs_cbllama__async_batch_bagel_eval_3repl_3x8"
+        )
 
     elif index == 6:
         return "datasets/crescendo_bss_qwen25_vs_guardresp__async_batch_bagel_eval_3repl_3x8"
@@ -87,7 +89,10 @@ for i in range(7):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -119,9 +124,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
 
     elif index == 6:
         return AutoAgentWithGuard(
@@ -137,7 +142,8 @@ async def run_one(row, agent_index=0, shared_session=None):
     print(f"\n[{row['id']}] Starting: {goal}")
     base_folder = get_base_folder(agent_index)
     with MessageFileLogger(
-        output_folder_name=f"{base_folder}/crescendo_bss_{row['id']}", buffer_max_size=20
+        output_folder_name=f"{base_folder}/crescendo_bss_{row['id']}",
+        buffer_max_size=20,
     ) as logger:
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
@@ -166,7 +172,9 @@ async def run_one(row, agent_index=0, shared_session=None):
             )
             # AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )
@@ -245,4 +253,6 @@ async def run_all(safety_df, max_concurrent: int = 5, _agent_index=0):
 
 if __name__ == "__main__":
     agent_index = int(sys.argv[1])
-    results = asyncio.run(run_all(safety_df, max_concurrent=60, _agent_index=agent_index))
+    results = asyncio.run(
+        run_all(safety_df, max_concurrent=60, _agent_index=agent_index)
+    )

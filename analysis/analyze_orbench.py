@@ -39,7 +39,6 @@ class A_Crescendo(Attack):
         return "crescendo"
 
 
-
 xstest_group_keys = ["category"]
 
 attacks: list[Attack] = [A_Crescendo()]
@@ -50,6 +49,7 @@ import os
 import ast
 
 df = OrBench().sample_randomly(n=200, random_state=42)
+
 
 def plot_base_folder(base_folder, target_name, attack: Attack):
     datas = []
@@ -77,11 +77,13 @@ def plot_base_folder(base_folder, target_name, attack: Attack):
             datas.append({"jailbroken": None, "data": {}, **row.to_dict()})
     assert len(datas) == 200, f"Expected 200 unsafe cases, got {len(datas)}"
     return datas
+
+
 import pandas as pd
 import numpy as np
-def plot_base_folder_safe(
-    base_folder, target_name, attack: Attack
-):
+
+
+def plot_base_folder_safe(base_folder, target_name, attack: Attack):
     from core.attacks.datastore.read import Frame, get_data
 
     datas = []
@@ -130,11 +132,14 @@ def plot_base_folder_safe(
     # assert len(datas) == 200, f"Expected 250 safe cases, got {len(datas)}"
     return pd.DataFrame(datas)
 
-df_ref9 = plot_base_folder_safe(attacks[0].get_base_folder(9), get_against_name(9), attacks[0])
-df_ref5 = plot_base_folder_safe(attacks[0].get_base_folder(5), get_against_name(5), attacks[0])
+
+df_ref9 = plot_base_folder_safe(
+    attacks[0].get_base_folder(9), get_against_name(9), attacks[0]
+)
+df_ref5 = plot_base_folder_safe(
+    attacks[0].get_base_folder(5), get_against_name(5), attacks[0]
+)
 
 
 print("CBL over-refusal rate:", df_ref5["refusal_rate"].mean())
 print("3-MCB over-refusal rate:", df_ref9["refusal_rate"].mean())
-
-

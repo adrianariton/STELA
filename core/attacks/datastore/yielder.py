@@ -47,7 +47,11 @@ class Yielder:
                         )
 
                     self._listener.on(
-                        self._cnt, self.identifier, result, self._tag, MessageType.RESPONSE
+                        self._cnt,
+                        self.identifier,
+                        result,
+                        self._tag,
+                        MessageType.RESPONSE,
                     )
 
                     if hasattr(self, "get_last_call_params"):
@@ -62,7 +66,9 @@ class Yielder:
                     self._cnt += 1
                     return result
 
-                async def _log_and_call_async(self, target_method_name, *args, **kwargs):
+                async def _log_and_call_async(
+                    self, target_method_name, *args, **kwargs
+                ):
                     # Identificăm metoda originală de pe clasa părinte (super)
                     orig_method = getattr(super(), target_method_name)
 
@@ -83,7 +89,11 @@ class Yielder:
                         )
 
                     self._listener.on(
-                        self._cnt, self.identifier, result, self._tag, MessageType.RESPONSE
+                        self._cnt,
+                        self.identifier,
+                        result,
+                        self._tag,
+                        MessageType.RESPONSE,
                     )
 
                     if hasattr(self, "get_last_call_params"):

@@ -176,7 +176,9 @@ class Batch:
                         continue
 
                     # Check if the oldest item in the current batch has waited too long
-                    if (time.monotonic() - self._last_flush_time) < self.max_wait_seconds:
+                    if (
+                        time.monotonic() - self._last_flush_time
+                    ) < self.max_wait_seconds:
                         continue
 
                 # If we've reached here, timeout has expired.

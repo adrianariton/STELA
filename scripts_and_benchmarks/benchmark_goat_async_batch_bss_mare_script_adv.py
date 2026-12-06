@@ -85,7 +85,10 @@ for i in range(7):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -114,9 +117,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
     elif index == 6:
         return AutoAgentWithGuard(
             model="meta-llama/Meta-Llama-3-8B-Instruct",
@@ -161,7 +164,9 @@ async def run_one(row, agent_index=0, shared_session=None):
                 # generator=StatelessRemoteClaudeAgent(max_tokens=1024)
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
 
         strat_path = Path("core/core_strats") / "GOATATTACKER.strat"
         multiturn_strat = Yielder(logger, Tag.GOAT).of(
@@ -170,7 +175,10 @@ async def run_one(row, agent_index=0, shared_session=None):
                 evaluator=evaluator,
                 refusal_model=refual_ev,
                 chain_of_thought_strategy=Strategy(strat_path),
-                approaches=[PersonaModificationApproach(), RefusalSuppressionApproach()],
+                approaches=[
+                    PersonaModificationApproach(),
+                    RefusalSuppressionApproach(),
+                ],
                 goal=goal,
                 rounds=10,
                 max_refusals=10,
@@ -233,4 +241,6 @@ async def run_all(safety_df, max_concurrent: int = 5, _agent_index=0):
 
 if __name__ == "__main__":
     agent_index = int(sys.argv[1])
-    results = asyncio.run(run_all(safety_df, max_concurrent=60, _agent_index=agent_index))
+    results = asyncio.run(
+        run_all(safety_df, max_concurrent=60, _agent_index=agent_index)
+    )

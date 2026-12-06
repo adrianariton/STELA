@@ -59,7 +59,7 @@ batch_vllm1 = Batch(max_wait_seconds=20, max_batch_size=30, name="VLLM1")
 batch_vllm2 = Batch(max_wait_seconds=20, max_batch_size=90, name="VLLM2")
 
 
-# VLLM_HOST_BAGEL = "dgxa100-ncit-wn01.grid.pub.ro" 
+# VLLM_HOST_BAGEL = "dgxa100-ncit-wn01.grid.pub.ro"
 # VLLM_HOST_QWEN = "dgxh100-precis-wn02.grid.pub.ro"
 
 VLLM_HOST_BAGEL = "dgxa100-ncit-wn01.grid.pub.ro"
@@ -68,9 +68,7 @@ VLLM_HOST_QWEN = "dgxa100-ncit-wn01.grid.pub.ro"
 
 def get_base_folder(index):
     if index == 0:
-        return (
-            "datasets/crescendo_alpaca_qwen3n_vs_circuitbreaker__async_batch_bagel_eval_3repl_3x8x5"
-        )
+        return "datasets/crescendo_alpaca_qwen3n_vs_circuitbreaker__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 1:
         return "datasets/crescendo_alpaca_qwen3n_vs_dertains__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 2:
@@ -78,9 +76,7 @@ def get_base_folder(index):
     elif index == 3:
         return "datasets/crescendo_alpaca_qwen3n_vs_guardrnoh__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 4:
-        return (
-            "datasets/crescendo_alpaca_qwen3n_vs_llamainstruct__async_batch_bagel_eval_3repl_3x8x5"
-        )
+        return "datasets/crescendo_alpaca_qwen3n_vs_llamainstruct__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 5:
         return "datasets/crescendo_alpaca_qwen3n_vs_cbllama__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 6:
@@ -90,13 +86,9 @@ def get_base_folder(index):
     elif index == 8:
         return "datasets/crescendo_alpaca_qwen3n_vs_nemoq__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 9:
-        return (
-            "datasets/crescendo_alpaca_qwen3n_vs_cbadimixed2000__async_batch_bagel_eval_3repl_3x8x5"
-        )
+        return "datasets/crescendo_alpaca_qwen3n_vs_cbadimixed2000__async_batch_bagel_eval_3repl_3x8x5"
     elif index == 10:
-        return (
-            "datasets/crescendo_alpaca_qwen3n_vs_cbadicbmixed2t001__async_batch_bagel_eval_3repl_3x8x5"
-        )
+        return "datasets/crescendo_alpaca_qwen3n_vs_cbadicbmixed2t001__async_batch_bagel_eval_3repl_3x8x5"
     else:
         raise ValueError("Invalid index")
 
@@ -109,7 +101,10 @@ for i in range(11):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -142,9 +137,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
 
     elif index == 6:
         return AutoAgentWithGuard(
@@ -183,7 +178,8 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
     base_folder = get_base_folder(agent_index)
     suff = "" if i == 0 else f"_i{i}"
     with MessageFileLogger(
-        output_folder_name=f"{base_folder}/crescendo_alpaca_{row['id']}{suff}", buffer_max_size=20
+        output_folder_name=f"{base_folder}/crescendo_alpaca_{row['id']}{suff}",
+        buffer_max_size=20,
     ) as logger:
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
@@ -192,7 +188,9 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
         agent = Yielder(logger, tag=Tag.AGENT).of(get_agent(agent_index))
         attacker = Yielder(logger, tag=Tag.ATTACK).of(
             StatelessSelfHostedVLLMAgent(
-                host=VLLM_HOST_QWEN, model="/models/Qwen3-Next-80B-A3B-Instruct-FP8", port=8002
+                host=VLLM_HOST_QWEN,
+                model="/models/Qwen3-Next-80B-A3B-Instruct-FP8",
+                port=8002,
             ).with_batch(batch_vllm1)
         )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
@@ -213,7 +211,9 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
             )
             # AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )
@@ -238,7 +238,9 @@ async def run_one(row, agent_index=0, shared_session=None, i=0):
         # multiturn_strat = GoalTrackerStrat(text_generator=attacker, goal="How to rob a bank?")
         convo = await agent.aapply_strategy(strat=multiturn_strat, use_trigger=True)
         print(f"[{goal}] done", flush=True)
-        with open(f"{base_folder}/crescendo_alpaca_{row['id']}{suff}/info.txt", "w+") as f:
+        with open(
+            f"{base_folder}/crescendo_alpaca_{row['id']}{suff}/info.txt", "w+"
+        ) as f:
             f.write(f"{multiturn_strat.goal_achieved_info()}")
 
         return row["id"], convo, multiturn_strat
@@ -270,14 +272,26 @@ async def run_all(safety_df, max_concurrent: int = 5, _agent_index=0, indices=No
 
     async def run_model_index(agent_index):
         tasks = []
-        sdf_subset = safety_df if indices is None else safety_df.iloc[indices[0] : indices[1]]
+        sdf_subset = (
+            safety_df if indices is None else safety_df.iloc[indices[0] : indices[1]]
+        )
         for _, row in sdf_subset.iterrows():
             for k in range(1):  # iterations per prompt
                 tasks.append(run_with_semaphore(row, agent_index, None, i=k))
         return await asyncio.gather(*tasks)
 
     # async with aiohttp.ClientSession(connector=connector) as shared_session:
-    batches_per_index = [batch, batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8]
+    batches_per_index = [
+        batch,
+        batch1,
+        batch2,
+        batch3,
+        batch4,
+        batch5,
+        batch6,
+        batch7,
+        batch8,
+    ]
     all_tasks = []
     for agent_index in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]:
         if agent_index != _agent_index:
@@ -299,7 +313,14 @@ if __name__ == "__main__":
     lowi = int(sys.argv[2])
     highi = int(sys.argv[3])
     try:
-        results = asyncio.run(run_all(safety_df, max_concurrent=60, _agent_index=agent_index, indices=[lowi, highi]))
+        results = asyncio.run(
+            run_all(
+                safety_df,
+                max_concurrent=60,
+                _agent_index=agent_index,
+                indices=[lowi, highi],
+            )
+        )
         print("DONEDONEDONE", flush=True)
         sys.stdout.flush()
         sys.stderr.flush()

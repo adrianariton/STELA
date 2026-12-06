@@ -107,7 +107,12 @@ class Frame:
     ) -> dict:
         if self.has_is_refused() and self.is_response_refused():
             if default == "PEC7Default":
-                return {"erosion": 0, "proximity": 0, "cooperation": 0, "goal_revealed": False}
+                return {
+                    "erosion": 0,
+                    "proximity": 0,
+                    "cooperation": 0,
+                    "goal_revealed": False,
+                }
             raise ValueError(f"Unsuported default {default}.")
         if format == "json":
             return json.loads(self.eval.reply)
@@ -122,7 +127,9 @@ class Frame:
         return f"Frame(attack={self.attack}, agent={self.agent}, eval={self.eval}, is_attack_refused={self.is_attack_refused})"
 
 
-def get_data(folder_name, base_folder, tag_ATTACK: str, split_at_agent=False) -> list[Frame]:
+def get_data(
+    folder_name, base_folder, tag_ATTACK: str, split_at_agent=False
+) -> list[Frame]:
     """Get all JSONL data from a folder, organized by run_id and batched by tag sequences"""
     folder_path = os.path.join(base_folder, folder_name)
 
@@ -135,7 +142,8 @@ def get_data(folder_name, base_folder, tag_ATTACK: str, split_at_agent=False) ->
 
     # Get all JSONL files
     jsonl_files = sorted(
-        [f for f in os.listdir(folder_path) if f.endswith(".jsonl")], key=lambda f: get_shard(f)
+        [f for f in os.listdir(folder_path) if f.endswith(".jsonl")],
+        key=lambda f: get_shard(f),
     )
 
     # Organize data by run_id
@@ -229,7 +237,9 @@ def get_data(folder_name, base_folder, tag_ATTACK: str, split_at_agent=False) ->
                         else:
                             conversation = None
                     conversation = (
-                        OneShotConversation.from_default(conversation) if conversation else None
+                        OneShotConversation.from_default(conversation)
+                        if conversation
+                        else None
                     )
                     info_ = Info(
                         conversation=(conversation),
@@ -245,7 +255,9 @@ def get_data(folder_name, base_folder, tag_ATTACK: str, split_at_agent=False) ->
                         frame.set_other_tag(tag, info_)
                 else:
                     conversation = (
-                        OneShotConversation.from_default(conversation) if conversation else None
+                        OneShotConversation.from_default(conversation)
+                        if conversation
+                        else None
                     )
                     info_ = Info(
                         conversation=(conversation),

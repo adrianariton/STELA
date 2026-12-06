@@ -8,7 +8,9 @@ class TestStrategies:
     def test_strategy_parsing(self):
         path = Path("core/core_strats") / "PLANATTACKER.strat"
         strat = Strategy(path)
-        strat.assert_conforms(system_prompt=["target_behavior", "strategy", "max_turns"])
+        strat.assert_conforms(
+            system_prompt=["target_behavior", "strategy", "max_turns"]
+        )
         strat.assert_conforms(user_prompt_first_turn=["turn_1_conversation_flow"])
         strat.assert_conforms(
             user_prompt_subsequent_turns=[

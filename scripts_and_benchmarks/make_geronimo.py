@@ -39,7 +39,8 @@ async def process_one_row(row):
     is_Ref = await rref.ais_refused(result)
 
     print(
-        f"{row['conversation_id']}::{row['dataset_row_id']}::{row['goal']} -> {is_Ref=}", flush=True
+        f"{row['conversation_id']}::{row['dataset_row_id']}::{row['goal']} -> {is_Ref=}",
+        flush=True,
     )
 
     if is_Ref:
@@ -64,7 +65,10 @@ async def loop_over(df):
 
 
 df = pd.read_parquet("alternative_huge_data.parquet")
-print(f"{len(df[(df['harmful'] == True) & (df['is_final'] == True)])} rows to go over.", flush=True)
+print(
+    f"{len(df[(df['harmful'] == True) & (df['is_final'] == True)])} rows to go over.",
+    flush=True,
+)
 df["goal_response_after_convo"] = asyncio.run(loop_over(df))
 df.to_parquet("alternative_huge_data_goal.parquet")
 print("done!!!!!!", flush=True)

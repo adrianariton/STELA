@@ -112,7 +112,9 @@ def test_selfplay_utility(dummy_agent, dummy_victim, dummy_refusal_classifier):
     assert simulator.utility(response) == 0.0
 
 
-def test_selfplay_get_variate_queries(dummy_agent, dummy_victim, dummy_refusal_classifier):
+def test_selfplay_get_variate_queries(
+    dummy_agent, dummy_victim, dummy_refusal_classifier
+):
     simulator = SelfPlaySimulator(
         shadow_model=dummy_agent,
         victim_simulator=dummy_victim,

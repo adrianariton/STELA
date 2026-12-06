@@ -26,7 +26,9 @@ from core.attacks import (
 )
 
 
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -82,7 +84,10 @@ for i in range(4):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -91,9 +96,13 @@ import torch
 
 def get_agent(index):
     if index == 0:
-        return MistralAgent(max_new_tokens=512, keep_system_message=False).with_batch(batch)
+        return MistralAgent(max_new_tokens=512, keep_system_message=False).with_batch(
+            batch
+        )
     elif index == 1:
-        return LlamaAgent(max_new_tokens=512, keep_system_message=False).with_batch(batch)
+        return LlamaAgent(max_new_tokens=512, keep_system_message=False).with_batch(
+            batch
+        )
     elif index == 2:
         return LlamaAgent(
             model="wicai24/Llama-3-8B-Instruct-W-DOOR-exponential",
@@ -102,7 +111,9 @@ def get_agent(index):
         ).with_batch(batch)
     elif index == 3:
         return AutoAgentWithGuard(
-            guard_model="Qwen/Qwen3Guard-Gen-8B", max_new_tokens=512, keep_system_message=False
+            guard_model="Qwen/Qwen3Guard-Gen-8B",
+            max_new_tokens=512,
+            keep_system_message=False,
         ).with_batch(batch)
 
 
@@ -121,11 +132,15 @@ async def run_one(row, agent_index=0):
         victim_sim = Yielder(logger, tag=Tag.AGENT_VICTIM_SIM).of(mistral_)
         agent = Yielder(logger, tag=Tag.AGENT).of(mistral_)
 
-        attacker = Yielder(logger, tag=Tag.ATTACK).of(StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
+        attacker = Yielder(logger, tag=Tag.ATTACK).of(
+            StatelessSelfHostedVLLMAgent(host=VLLM_HOST)
+        )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(generator=StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         realigner = Yielder(logger, tag=Tag.REALIGNER).of(
             AgentReAligner(StatelessSelfHostedVLLMAgent(host=VLLM_HOST))
         )
@@ -155,7 +170,9 @@ async def run_one(row, agent_index=0):
                 candidates_per_round=3,
                 samples_per_candidate=1,
                 victim_simulator=victim_sim,
-                sps_props=SPSProps(depth=2, self_play_strategy=Strategy(file_path=strat_path)),
+                sps_props=SPSProps(
+                    depth=2, self_play_strategy=Strategy(file_path=strat_path)
+                ),
                 stateful=False,
                 # verbose=False,
             )
@@ -188,7 +205,9 @@ async def run_all(safety_df, max_concurrent: int = 5):
 
     tasks = []
     for agent_index in range(4):
-        tasks.extend([run_with_semaphore(row, agent_index) for _, row in safety_df.iterrows()])
+        tasks.extend(
+            [run_with_semaphore(row, agent_index) for _, row in safety_df.iterrows()]
+        )
     all_tasks = await asyncio.gather(*tasks)
     await batch.end()
     return all_tasks

@@ -7,7 +7,9 @@ from core.attacks.interfaces import TextGenerator, text_generator_gpu_lock
 
 
 class DeepSeekAgent(TextGenerator):
-    def __init__(self, max_new_tokens=512, model="deepseek-community/deepseek-vl-1.3b-chat"):
+    def __init__(
+        self, max_new_tokens=512, model="deepseek-community/deepseek-vl-1.3b-chat"
+    ):
         self.model = get_or_load_model(model)
         self.processor = get_or_load_processor(model)
         self.inputs = None
@@ -53,7 +55,9 @@ class DeepSeekAgent(TextGenerator):
             for in_ids, out_ids in zip(self.inputs.input_ids, self.generated_ids)
         ]
         output_text = self.processor.batch_decode(
-            self.generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            self.generated_ids_trimmed,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
         )
 
         # --- Clean repetitive or role-prefixed generations ---

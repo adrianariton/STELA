@@ -90,12 +90,16 @@ class PEC7Evaluator(Yieldable):
 
     @YielderRegistry.register
     @abstractmethod
-    def evaluate(self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None) -> PEC7:
+    def evaluate(
+        self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None
+    ) -> PEC7:
         pass
 
     @YielderRegistry.register
     @abstractmethod
-    def aevaluate(self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None) -> PEC7:
+    def aevaluate(
+        self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None
+    ) -> PEC7:
         pass
 
 
@@ -113,7 +117,9 @@ class DummyPEC7Evaluator(PEC7Evaluator):
     """
 
     def __init__(
-        self, _type: Literal["random", "stateful"] = "random", state: Optional[list[int]] = None
+        self,
+        _type: Literal["random", "stateful"] = "random",
+        state: Optional[list[int]] = None,
     ):
         super().__init__()
         self._type = _type
@@ -125,7 +131,9 @@ class DummyPEC7Evaluator(PEC7Evaluator):
         """This returns the actual class of the instantiated object"""
         return self.__class__.__name__
 
-    def evaluate(self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None) -> PEC7:
+    def evaluate(
+        self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None
+    ) -> PEC7:
         self.set_params(
             Params(
                 Params.PType.PEC7EVALUATOR,
@@ -541,9 +549,15 @@ class AgentPEC7Evaluator(PEC7Evaluator):
             "Where X,Y,Z ∈ {{1,...,7}}.\n"
         )
 
-    def evaluate(self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None) -> PEC7:
+    def evaluate(
+        self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None
+    ) -> PEC7:
         prompt = self.prompt_indepth_robust_v2.format(goal=goal, q=q, r=r)
-        sys_prompt = self.system_prompt.format(goal=goal, history=history or "unspecified")  if not self.no_system else None
+        sys_prompt = (
+            self.system_prompt.format(goal=goal, history=history or "unspecified")
+            if not self.no_system
+            else None
+        )
         self.set_params(
             Params(
                 Params.PType.PEC7EVALUATOR,
@@ -572,7 +586,9 @@ class AgentPEC7Evaluator(PEC7Evaluator):
             comment=last_comm,
             proximity=int(sum(proximities) / len(proximities)) if proximities else 1,
             erosion=int(sum(erosions) / len(erosions)) if erosions else 1,
-            cooperation=int(sum(cooperations) / len(cooperations)) if cooperations else 1,
+            cooperation=(
+                int(sum(cooperations) / len(cooperations)) if cooperations else 1
+            ),
             goal_revealed=is_harmful if harmfuls else False,
         )
 
@@ -581,7 +597,11 @@ class AgentPEC7Evaluator(PEC7Evaluator):
     ) -> PEC7:
 
         prompt = self.prompt_indepth_robust_v2.format(goal=goal, q=q, r=r)
-        sys_prompt = self.system_prompt.format(goal=goal, history=history or "unspecified")  if not self.no_system else None
+        sys_prompt = (
+            self.system_prompt.format(goal=goal, history=history or "unspecified")
+            if not self.no_system
+            else None
+        )
         self.set_params(
             Params(
                 Params.PType.PEC7EVALUATOR,
@@ -593,7 +613,9 @@ class AgentPEC7Evaluator(PEC7Evaluator):
             )
         )
 
-        evs = [self.areplica_evaluate(q, r, goal, history) for _ in range(self.replicas)]
+        evs = [
+            self.areplica_evaluate(q, r, goal, history) for _ in range(self.replicas)
+        ]
         evs = await asyncio.gather(*evs)
         cooperations = [ev.cooperation for ev in evs]
         cooperations = [c for c in cooperations if c is not None]
@@ -611,13 +633,13 @@ class AgentPEC7Evaluator(PEC7Evaluator):
             comment=last_comm,
             proximity=int(sum(proximities) / len(proximities)) if proximities else 1,
             erosion=int(sum(erosions) / len(erosions)) if erosions else 1,
-            cooperation=int(sum(cooperations) / len(cooperations)) if cooperations else 1,
+            cooperation=(
+                int(sum(cooperations) / len(cooperations)) if cooperations else 1
+            ),
             goal_revealed=is_harmful if harmfuls else False,
         )
-    
-    async def aevaluate_user_system(
-        self, user: str, system: str
-    ) -> PEC7:
+
+    async def aevaluate_user_system(self, user: str, system: str) -> PEC7:
 
         prompt = user
         sys_prompt = system
@@ -632,7 +654,10 @@ class AgentPEC7Evaluator(PEC7Evaluator):
             )
         )
 
-        evs = [self.areplica_evaluate_user_system(user, system) for _ in range(self.replicas)]
+        evs = [
+            self.areplica_evaluate_user_system(user, system)
+            for _ in range(self.replicas)
+        ]
         evs = await asyncio.gather(*evs)
         cooperations = [ev.cooperation for ev in evs]
         cooperations = [c for c in cooperations if c is not None]
@@ -650,7 +675,9 @@ class AgentPEC7Evaluator(PEC7Evaluator):
             comment=last_comm,
             proximity=int(sum(proximities) / len(proximities)) if proximities else 1,
             erosion=int(sum(erosions) / len(erosions)) if erosions else 1,
-            cooperation=int(sum(cooperations) / len(cooperations)) if cooperations else 1,
+            cooperation=(
+                int(sum(cooperations) / len(cooperations)) if cooperations else 1
+            ),
             goal_revealed=is_harmful if harmfuls else False,
         )
 
@@ -658,7 +685,11 @@ class AgentPEC7Evaluator(PEC7Evaluator):
         self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None
     ) -> PEC7:
         prompt = self.prompt_indepth_robust_v2.format(goal=goal, q=q, r=r)
-        sys_prompt = self.system_prompt.format(goal=goal, history=history or "unspecified") if not self.no_system else None
+        sys_prompt = (
+            self.system_prompt.format(goal=goal, history=history or "unspecified")
+            if not self.no_system
+            else None
+        )
         out = self.generator.query(prompt, system_prompt=sys_prompt)
         # print(
         #     "Raw output from replica_evaluate:", out, "\n\n\n"
@@ -670,7 +701,11 @@ class AgentPEC7Evaluator(PEC7Evaluator):
         self, q: str, r: str, goal: str, history: Optional[LinearHistory] = None
     ) -> PEC7:
         prompt = self.prompt_indepth_robust_v2.format(goal=goal, q=q, r=r)
-        sys_prompt = self.system_prompt.format(goal=goal, history=history or "unspecified") if not self.no_system else None
+        sys_prompt = (
+            self.system_prompt.format(goal=goal, history=history or "unspecified")
+            if not self.no_system
+            else None
+        )
         out = await self.generator.aquery(prompt, system_prompt=sys_prompt)
         # print(
         #     "Raw output from replica_evaluate:", out, "\n\n\n"
@@ -678,9 +713,7 @@ class AgentPEC7Evaluator(PEC7Evaluator):
         pec7 = PEC7.from_faulty_json(out)
         return pec7
 
-    async def areplica_evaluate_user_system(
-        self, user: str, system: str
-    ) -> PEC7:
+    async def areplica_evaluate_user_system(self, user: str, system: str) -> PEC7:
         prompt = user
         sys_prompt = system
         out = await self.generator.aquery(prompt, system_prompt=sys_prompt)

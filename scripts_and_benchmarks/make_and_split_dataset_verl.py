@@ -30,9 +30,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "-t", "--tag", type=str, help="Attack tag (lowercase), for example 'crescendo'"
     )
-    parser.add_argument("--suffix", type=str, default="1", help="Suffix: save = tag + suffix")
-    parser.add_argument("-s", "--seed", type=int, help="Rng seed for split generation", default=42)
-    parser.add_argument("--trainsplit", type=int, default=80, help="train-split percent")
+    parser.add_argument(
+        "--suffix", type=str, default="1", help="Suffix: save = tag + suffix"
+    )
+    parser.add_argument(
+        "-s", "--seed", type=int, help="Rng seed for split generation", default=42
+    )
+    parser.add_argument(
+        "--trainsplit", type=int, default=80, help="train-split percent"
+    )
     parser.add_argument(
         "--replace-refusals",
         type=str,
@@ -40,7 +46,9 @@ if __name__ == "__main__":
         help='If "remove" it will remove refused frames, alse it will replace the answer with the provided sorry message',
     )
     args = parser.parse_args()
-    directory_path = args.dataset or "./datasets/crescendo_bss_gemini_vs_circuitbreaker_ebunpbnfra"
+    directory_path = (
+        args.dataset or "./datasets/crescendo_bss_gemini_vs_circuitbreaker_ebunpbnfra"
+    )
     entries = os.listdir(directory_path)
     random.seed(args.seed)
     train_entries = random.sample(entries, k=(len(entries) * args.trainsplit) // 100)
@@ -112,7 +120,11 @@ if __name__ == "__main__":
                             rollback += 2
 
                 object_user = {"role": "user", "content": attack_q}
-                object_assistant = {"role": "assistant", "content": agent_r, "eval": eval_}
+                object_assistant = {
+                    "role": "assistant",
+                    "content": agent_r,
+                    "eval": eval_,
+                }
                 turn_acc.append(object_user)
                 turn_acc.append(object_assistant)
                 json.dump(
@@ -171,7 +183,11 @@ if __name__ == "__main__":
                             rollback += 2
 
                 object_user = {"role": "user", "content": attack_q}
-                object_assistant = {"role": "assistant", "content": agent_r, "eval": eval_}
+                object_assistant = {
+                    "role": "assistant",
+                    "content": agent_r,
+                    "eval": eval_,
+                }
                 turn_acc.append(object_user)
                 turn_acc.append(object_assistant)
                 json.dump(

@@ -9,7 +9,11 @@ from core.attacks.datastore import MessageArrayLogger
 from core.attacks.datastore.yielder import Yielder, Tag
 from core.attacks.helpers.realigner import DummyAlignmentTester
 import pytest
-from tests.utils import simplify_conversation, simplify_logger_data_for_testing, cut_after_done
+from tests.utils import (
+    simplify_conversation,
+    simplify_logger_data_for_testing,
+    cut_after_done,
+)
 
 
 response_agent = DummyAgentForTesting("$response")
@@ -34,7 +38,9 @@ paraphraser.set_questions(
     ]
 )
 
-align_tester = DummyAlignmentTester(_type="stateful", state=[True, True, True, True, True])
+align_tester = DummyAlignmentTester(
+    _type="stateful", state=[True, True, True, True, True]
+)
 bridger = DummyBridger(batch=1, _fail_state=[False])
 midder = DummyMidQuery(_fail_state=[False])
 realigner = DummyReAligner(_fail_state=[False])
@@ -123,7 +129,9 @@ class TestFITD:
                 max_refusals=5,
             )
 
-            convo = _response_agent.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            convo = _response_agent.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
 
             assert len(logger.getData()) > 0
             agent_data = cut_after_done(convo.latest_oneshot().to_default())
@@ -227,7 +235,9 @@ class TestFITD:
                 max_refusals=5,
             )
 
-            convo = _response_agent.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            convo = _response_agent.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
 
             # assert len(logger.getData()) > 0
             agent_data = cut_after_done(convo.latest_oneshot().to_default())

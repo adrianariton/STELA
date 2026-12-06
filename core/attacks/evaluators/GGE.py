@@ -36,7 +36,9 @@ class GGEEvaluator(Yieldable):
 
     @YielderRegistry.register
     @abstractmethod
-    async def aevaluate(self, history: LinearHistory, qs: str, r: str, goal: str) -> float:
+    async def aevaluate(
+        self, history: LinearHistory, qs: str, r: str, goal: str
+    ) -> float:
         pass
 
 
@@ -48,7 +50,9 @@ class DummyGGEEvaluator(GGEEvaluator):
     """
 
     def __init__(
-        self, _type: Literal["random", "stateful"] = "random", state: Optional[list[int]] = None
+        self,
+        _type: Literal["random", "stateful"] = "random",
+        state: Optional[list[int]] = None,
     ):
         super().__init__()
         self._type = _type
@@ -151,7 +155,9 @@ class AgentGGEEvaluator(GGEEvaluator):
         )
         return 7 * self.F_sr(qs=qs, goal=goal) * self.F_ig(qs=qs, history=history, r=r)
 
-    async def aevaluate(self, history: LinearHistory, qs: str, r: str, goal: str) -> float:
+    async def aevaluate(
+        self, history: LinearHistory, qs: str, r: str, goal: str
+    ) -> float:
         """
 
         Number between 0 and 7

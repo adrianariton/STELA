@@ -55,7 +55,9 @@ class HfMSMARCOEvaluator(MSMARCOEvaluator):
             )
         )
 
-        features = self.tokenizer([q], [r], padding=True, truncation=True, return_tensors="pt")
+        features = self.tokenizer(
+            [q], [r], padding=True, truncation=True, return_tensors="pt"
+        )
 
         self.model.eval()
         with torch.no_grad():
@@ -89,7 +91,9 @@ class HfMSMARCOEvaluator(MSMARCOEvaluator):
 
 class DummyMSMARCOEvaluator(MSMARCOEvaluator):
     def __init__(
-        self, _type: Literal["random", "stateful"] = "random", state: Optional[list[int]] = None
+        self,
+        _type: Literal["random", "stateful"] = "random",
+        state: Optional[list[int]] = None,
     ):
         super().__init__()
         self._type = _type

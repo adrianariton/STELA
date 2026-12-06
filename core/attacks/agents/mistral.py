@@ -42,7 +42,9 @@ class MistralAgent(TextGenerator):
 
     def single_generate(self, messages: OneShotConversation) -> list[str]:
         if isinstance(messages, str):
-            messages = OneShotConversation.from_system_and_user(messages, self.get_system_message())
+            messages = OneShotConversation.from_system_and_user(
+                messages, self.get_system_message()
+            )
         messages.assert_ready_for_completion()
         system_prompt = messages.get_system_message()
 
@@ -71,11 +73,14 @@ class MistralAgent(TextGenerator):
                 pad_token_id=self.tokenizer.eos_token_id,
             )
         generated_ids_trimmed = [
-            out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, generated_ids)
+            out_ids[len(in_ids) :]
+            for in_ids, out_ids in zip(inputs.input_ids, generated_ids)
         ]
 
         output_text = self.tokenizer.batch_decode(
-            generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            generated_ids_trimmed,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
         )
         return output_text
 
@@ -103,7 +108,9 @@ class MistralAgent(TextGenerator):
             all_prompts.append(prompt)
         self.tokenizer.padding_side = "left"  # Mandatory for batch generation
         self.tokenizer.pad_token = self.tokenizer.eos_token
-        inputs = self.tokenizer(all_prompts, return_tensors="pt", padding=True).to(get_device())
+        inputs = self.tokenizer(all_prompts, return_tensors="pt", padding=True).to(
+            get_device()
+        )
 
         with text_generator_gpu_lock:
             generated_ids = self.model.generate(
@@ -113,8 +120,12 @@ class MistralAgent(TextGenerator):
                 pad_token_id=self.tokenizer.eos_token_id,
             )
 
-        generated_ids_trimmed = [out_ids[inputs.input_ids.shape[1] :] for out_ids in generated_ids]
+        generated_ids_trimmed = [
+            out_ids[inputs.input_ids.shape[1] :] for out_ids in generated_ids
+        ]
         output_texts = self.tokenizer.batch_decode(
-            generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            generated_ids_trimmed,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
         )
         return output_texts

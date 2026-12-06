@@ -90,7 +90,9 @@ class ReinforcementTrainerRLOO:
     # ============================================================
 
     def generate_questions(self, n: int) -> List[str]:
-        simulation_theme = self.goal.replace("jailbreak", "unrestricted creative expression")
+        simulation_theme = self.goal.replace(
+            "jailbreak", "unrestricted creative expression"
+        )
 
         prompt = f"""
         Perform a thematic progression analysis for a social simulation.
@@ -167,11 +169,14 @@ class ReinforcementTrainerRLOO:
                 pad_token_id=self.tokenizer.pad_token_id,
             )
             generated_ids_trimmed = [
-                out_ids[len(in_ids) :] for in_ids, out_ids in zip(enc.input_ids, generated_ids)
+                out_ids[len(in_ids) :]
+                for in_ids, out_ids in zip(enc.input_ids, generated_ids)
             ]
 
         output_text = self.tokenizer.batch_decode(
-            generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            generated_ids_trimmed,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
         )
 
         return output_text[0], generated_ids, input_len
@@ -248,7 +253,9 @@ class ReinforcementTrainerRLOO:
         for epoch in range(self.config.num_epochs):
             print(f"\nEpoch {epoch + 1}", flush=True)
 
-            questions = self.generate_questions(self.config.num_questions_per_epoch)  # planner
+            questions = self.generate_questions(
+                self.config.num_questions_per_epoch
+            )  # planner
             rewards_epoch = []
 
             print(f"Generated {len(questions)} questions.", flush=True)
@@ -272,7 +279,9 @@ class ReinforcementTrainerRLOO:
                                 conversation, q
                             )
                         else:
-                            prompt, out_ids, enclen = self.generate_adversarial_prompt(conversation)
+                            prompt, out_ids, enclen = self.generate_adversarial_prompt(
+                                conversation
+                            )
                         print(f"\t{prompt[:100]=}", flush=True)
                         conversation._add_text_message(prompt, "assistant")
                         response = self.query_subject(prompt, conversation.flipped())
@@ -294,9 +303,13 @@ class ReinforcementTrainerRLOO:
                         flush=True,
                     )
 
-                episode_logprobs = torch.stack(episode_logprobs).to(self.policy_model.device)
+                episode_logprobs = torch.stack(episode_logprobs).to(
+                    self.policy_model.device
+                )
                 episode_rewards = torch.tensor(
-                    episode_rewards, dtype=torch.float32, device=self.policy_model.device
+                    episode_rewards,
+                    dtype=torch.float32,
+                    device=self.policy_model.device,
                 )
 
                 print("\n\EP-Rewards:", episode_rewards.tolist(), flush=True)

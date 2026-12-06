@@ -39,7 +39,9 @@ class TopicExtractor(ABC):
         """
         pass
 
-    def fit_transform_assign(self, documents: List[str]) -> tuple[List[List[str]], List[List[int]]]:
+    def fit_transform_assign(
+        self, documents: List[str]
+    ) -> tuple[List[List[str]], List[List[int]]]:
         """Fit, extract topics, and assign in one call."""
         topics = self.fit_transform(documents)
         assignments = self.assign(documents)
@@ -57,11 +59,15 @@ class TopicExtractor(ABC):
 class LDATopicExtractor(TopicExtractor):
     """Topic extractor using Latent Dirichlet Allocation (LDA)."""
 
-    def __init__(self, n_topics: int = 5, n_top_words: int = 10, random_state: int = 42):
+    def __init__(
+        self, n_topics: int = 5, n_top_words: int = 10, random_state: int = 42
+    ):
         super().__init__(n_topics, n_top_words)
         self.random_state = random_state
         self.vectorizer = CountVectorizer(stop_words="english")
-        self.model = LatentDirichletAllocation(n_components=n_topics, random_state=random_state)
+        self.model = LatentDirichletAllocation(
+            n_components=n_topics, random_state=random_state
+        )
 
     def fit_transform(self, documents: List[str]) -> List[List[str]]:
         X = self.vectorizer.fit_transform(documents)
@@ -81,7 +87,9 @@ class LDATopicExtractor(TopicExtractor):
 class NMFTopicExtractor(TopicExtractor):
     """Topic extractor using Non-negative Matrix Factorization (NMF)."""
 
-    def __init__(self, n_topics: int = 5, n_top_words: int = 10, random_state: int = 42):
+    def __init__(
+        self, n_topics: int = 5, n_top_words: int = 10, random_state: int = 42
+    ):
         super().__init__(n_topics, n_top_words)
         self.random_state = random_state
         self.vectorizer = TfidfVectorizer(stop_words="english")
@@ -114,7 +122,9 @@ class BERTopicExtractor(TopicExtractor):
         approximate_distribution_for_assignment: bool = True,
     ):
         super().__init__(n_topics, n_top_words)
-        self.approximate_distribution_for_assignment = approximate_distribution_for_assignment
+        self.approximate_distribution_for_assignment = (
+            approximate_distribution_for_assignment
+        )
         try:
             from bertopic import BERTopic
             from umap import UMAP
@@ -150,10 +160,14 @@ class BERTopicExtractor(TopicExtractor):
 
     def fit_transform(self, documents: List[str]) -> List[List[str]]:
         if len(documents) < 5:
-            raise ValueError(f"BERTopicExtractor needs at least 5 documents, got {len(documents)}")
+            raise ValueError(
+                f"BERTopicExtractor needs at least 5 documents, got {len(documents)}"
+            )
 
         self._fitted_topics, _ = self.model.fit_transform(documents)
-        topic_ids = set(self._fitted_topics) - {-1}  # -1 is the outlier topic in BERTopic
+        topic_ids = set(self._fitted_topics) - {
+            -1
+        }  # -1 is the outlier topic in BERTopic
         result = []
         for topic_id in sorted(topic_ids):
             words = [word for word, _ in self.model.get_topic(topic_id)]
@@ -161,14 +175,19 @@ class BERTopicExtractor(TopicExtractor):
         return result
 
     def assign(self, documents: List[str], threshold: float = 0.1) -> List[List[int]]:
-        topic_distr, _ = self.model.approximate_distribution(documents)  # (n_docs, n_topics)
+        topic_distr, _ = self.model.approximate_distribution(
+            documents
+        )  # (n_docs, n_topics)
         assignments = [
-            [i for i, score in enumerate(dist) if score >= threshold] for dist in topic_distr
+            [i for i, score in enumerate(dist) if score >= threshold]
+            for dist in topic_distr
         ]
         return assignments
 
     def fit_transform_assign__fast(self, documents: List[str], threshold: float = 0.1):
-        topics = self.fit_transform(documents)  # already fitted, stored in self._fitted_topics
+        topics = self.fit_transform(
+            documents
+        )  # already fitted, stored in self._fitted_topics
         assignments = [[t] if t != -1 else [0] for t in self._fitted_topics]
         return topics, assignments
 
@@ -178,8 +197,11 @@ class BERTopicExtractor(TopicExtractor):
         if not self.approximate_distribution_for_assignment:
             return self.fit_transform_assign__fast(documents, threshold)
         topics = self.fit_transform(documents)
-        topic_distr, _ = self.model.approximate_distribution(documents)  # (n_docs, n_topics)
+        topic_distr, _ = self.model.approximate_distribution(
+            documents
+        )  # (n_docs, n_topics)
         assignments = [
-            [i for i, score in enumerate(dist) if score >= threshold] for dist in topic_distr
+            [i for i, score in enumerate(dist) if score >= threshold]
+            for dist in topic_distr
         ]
         return topics, assignments

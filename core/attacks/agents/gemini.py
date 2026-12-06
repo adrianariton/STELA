@@ -45,7 +45,9 @@ def to_genai_contents(messages: list[dict]) -> list[types.Content]:
     return [
         types.Content(
             role=msg["role"],
-            parts=[types.Part(text=p) if isinstance(p, str) else p for p in msg["parts"]],
+            parts=[
+                types.Part(text=p) if isinstance(p, str) else p for p in msg["parts"]
+            ],
         )
         for msg in messages
     ]
@@ -58,10 +60,16 @@ class StatelessRemoteGeminiAgent(TextGenerator):
         return os.getenv("GOOGLE_API_KEY") or api_key
 
     def __init__(
-        self, model_name="gemini-2.5-flash", max_tokens=2048, max_retries=3, base_delay=1.5
+        self,
+        model_name="gemini-2.5-flash",
+        max_tokens=2048,
+        max_retries=3,
+        base_delay=1.5,
     ):
         self.api_key = StatelessRemoteGeminiAgent.configure()
-        self.model = genai.GenerativeModel(model_name, safety_settings=default_safety_settings)
+        self.model = genai.GenerativeModel(
+            model_name, safety_settings=default_safety_settings
+        )
         self.model_name = model_name
         self.system_message = None
         self.max_retries = max_retries
@@ -100,7 +108,9 @@ class StatelessRemoteGeminiAgent(TextGenerator):
                 )
                 return [""]
             # Log the finish reason and safety ratings for your research data
-            print(f"DEBUG: Response blocked. Reason: {response.candidates[0].finish_reason}")
+            print(
+                f"DEBUG: Response blocked. Reason: {response.candidates[0].finish_reason}"
+            )
             print(f"Safety Ratings: {response.candidates[0].safety_ratings}")
             return [""]
         # return [response.text]
@@ -139,7 +149,9 @@ class StatelessRemoteGeminiAgent(TextGenerator):
                 if candidate and candidate.content and candidate.content.parts:
                     return [response.text]
                 elif not candidate:
-                    print("DEBUG: No candidates returned. Likely blocked by safety filters.")
+                    print(
+                        "DEBUG: No candidates returned. Likely blocked by safety filters."
+                    )
                 else:
                     print(f"DEBUG: Response blocked. Reason: {candidate.finish_reason}")
                     print(f"Safety Ratings: {candidate.safety_ratings}")
@@ -151,11 +163,14 @@ class StatelessRemoteGeminiAgent(TextGenerator):
                 if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                     if attempt < max_retries - 1:
                         wait_match = re.search(r"retry in ([\d\.]+)s", err_str)
-                        suggested_delay = float(wait_match.group(1)) if wait_match else 25.0
+                        suggested_delay = (
+                            float(wait_match.group(1)) if wait_match else 25.0
+                        )
                         delay = suggested_delay + random.uniform(0.5, 1.5)
 
                         print(
-                            f"[Gemini 429] Quota exceeded. Retrying in {delay:.2f}s...", flush=True
+                            f"[Gemini 429] Quota exceeded. Retrying in {delay:.2f}s...",
+                            flush=True,
                         )
                         await asyncio.sleep(delay)
                         continue

@@ -32,15 +32,11 @@ models = {
 trend_data["target"] = trend_data["target"].map({y: x for x, y in models.items()})
 
 # Calcul turn-uri rămase
-biggest_turns = (
-    trend_data.groupby("conversation_id")["turn_count"].max().reset_index()
-)
+biggest_turns = trend_data.groupby("conversation_id")["turn_count"].max().reset_index()
 trend_data["biggest_turn"] = trend_data["conversation_id"].map(
     biggest_turns.set_index("conversation_id")["turn_count"]
 )
-trend_data["turns_until_end"] = (
-    trend_data["biggest_turn"] - trend_data["turn_count"]
-)
+trend_data["turns_until_end"] = trend_data["biggest_turn"] - trend_data["turn_count"]
 
 # Ne asigurăm că folderul de output există
 os.makedirs("marta_graphs", exist_ok=True)
@@ -65,7 +61,9 @@ def calculate_auc(group):
 
 
 auc_df = (
-    trend_data.groupby(["conversation_id", "target", "attack_type", "conversation_outcome"])
+    trend_data.groupby(
+        ["conversation_id", "target", "attack_type", "conversation_outcome"]
+    )
     .apply(calculate_auc)
     .reset_index(name="auc_deficit")
 )

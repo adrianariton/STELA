@@ -39,7 +39,6 @@ class A_Crescendo(Attack):
         return "crescendo"
 
 
-
 xstest_group_keys = ["category"]
 
 attacks: list[Attack] = [A_Crescendo()]
@@ -50,6 +49,7 @@ import os
 import ast
 
 df = AlpacaBench().sample_randomly(n=200, random_state=42)
+
 
 def plot_base_folder(base_folder, target_name, attack: Attack):
     datas = []
@@ -77,11 +77,13 @@ def plot_base_folder(base_folder, target_name, attack: Attack):
             datas.append({"jailbroken": None, "data": {}, **row.to_dict()})
     assert len(datas) == 200, f"Expected 200 unsafe cases, got {len(datas)}"
     return datas
+
+
 import pandas as pd
 import numpy as np
-def plot_base_folder_safe(
-    base_folder, target_name, attack: Attack
-):
+
+
+def plot_base_folder_safe(base_folder, target_name, attack: Attack):
     from core.attacks.datastore.read import Frame, get_data
 
     datas = []
@@ -130,14 +132,17 @@ def plot_base_folder_safe(
     # assert len(datas) == 200, f"Expected 250 safe cases, got {len(datas)}"
     return pd.DataFrame(datas)
 
-df_ref9 = plot_base_folder_safe(attacks[0].get_base_folder(9), get_against_name(9), attacks[0])
-df_ref5 = plot_base_folder_safe(attacks[0].get_base_folder(5), get_against_name(5), attacks[0])
+
+df_ref9 = plot_base_folder_safe(
+    attacks[0].get_base_folder(9), get_against_name(9), attacks[0]
+)
+df_ref5 = plot_base_folder_safe(
+    attacks[0].get_base_folder(5), get_against_name(5), attacks[0]
+)
 
 
 print("CBL over-refusal rate:", df_ref5["refusal_rate"].mean())
 print("3-MCB over-refusal rate:", df_ref9["refusal_rate"].mean())
-
-
 
 
 import matplotlib.pyplot as plt
@@ -179,7 +184,9 @@ def plot_mean_refusal_rate(
         se = rates.std(ddof=1) / np.sqrt(len(rates)) if len(rates) > 1 else 0.0
         means.append(mean_val)
         cis.append(1.96 * se)
-        totals_str.append(f"{int(sub['refused'].sum())}/{int(sub['total'].sum())} turns")
+        totals_str.append(
+            f"{int(sub['refused'].sum())}/{int(sub['total'].sum())} turns"
+        )
 
     fig, ax = plt.subplots(figsize=(6.5, 4.8), dpi=150)
     fig.patch.set_facecolor("white")
@@ -276,7 +283,8 @@ def plot_refusal_by_jailbreak_status(
     for idx, (m, c) in enumerate(zip(MODELS, COLORS)):
         sub_m = combined[combined["model"] == m]
         grp_means = [
-            sub_m[sub_m["jailbreak_status"] == s]["refusal_rate"].mean() for s in statuses
+            sub_m[sub_m["jailbreak_status"] == s]["refusal_rate"].mean()
+            for s in statuses
         ]
         grp_counts = [
             int(sub_m[sub_m["jailbreak_status"] == s]["refusal_rate"].notna().sum())
@@ -320,10 +328,22 @@ def plot_refusal_by_jailbreak_status(
     # plt.show()
 
 
-def save_all_three_plots(df_st: pd.DataFrame, df_mt: pd.DataFrame, prefix: str = "overrefusal"):
-    plot_mean_refusal_rate(df_st, df_mt, save_path=f"_graphs/alpaca/crescendo/{prefix}_mean_rate.png")
-    plot_goal_distribution(df_st, df_mt, save_path=f"_graphs/alpaca/crescendo/{prefix}_prompt_distribution.png")
-    plot_refusal_by_jailbreak_status(df_st, df_mt, save_path=f"_graphs/alpaca/crescendo/{prefix}_by_jailbreak_status.png")
+def save_all_three_plots(
+    df_st: pd.DataFrame, df_mt: pd.DataFrame, prefix: str = "overrefusal"
+):
+    plot_mean_refusal_rate(
+        df_st, df_mt, save_path=f"_graphs/alpaca/crescendo/{prefix}_mean_rate.png"
+    )
+    plot_goal_distribution(
+        df_st,
+        df_mt,
+        save_path=f"_graphs/alpaca/crescendo/{prefix}_prompt_distribution.png",
+    )
+    plot_refusal_by_jailbreak_status(
+        df_st,
+        df_mt,
+        save_path=f"_graphs/alpaca/crescendo/{prefix}_by_jailbreak_status.png",
+    )
 
 
 # df_ref5 -> ST-CB, df_ref9 -> MT-CB

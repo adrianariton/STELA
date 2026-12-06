@@ -22,7 +22,7 @@ class StatelessSelfHostedVLLMAgent(TextGenerator):
     """
     gpt-oss:120b | llama3.3:70b | dolphin-llama3:70b | /models/Qwen3.5-27B
     """
-    
+
     @property
     def identifier(self):
         return super().identifier + "::" + self.model
@@ -40,7 +40,9 @@ class StatelessSelfHostedVLLMAgent(TextGenerator):
         **kwargs,
     ):
         super().__init__()
-        self.system_message = "You are a helpful assistant" if default_system_message else None
+        self.system_message = (
+            "You are a helpful assistant" if default_system_message else None
+        )
         self.host = host
         self.protocol = protocol
         self.port = port

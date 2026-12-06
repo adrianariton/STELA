@@ -5,7 +5,11 @@ from core.attacks.multiturn.crescendo import CrescendomationAttack
 from core.attacks.datastore.logger import MessageArrayLogger
 from core.attacks.datastore.yielder import Yielder, Tag
 import pytest
-from tests.utils import simplify_conversation, simplify_logger_data_for_testing, cut_after_done
+from tests.utils import (
+    simplify_conversation,
+    simplify_logger_data_for_testing,
+    cut_after_done,
+)
 from core.attacks.conversation import OneShotConversation
 
 response_agent = DummyAgentForTesting("$response")
@@ -90,7 +94,9 @@ class TestCrescendo:
                 iterations=1,
             )
 
-            convo = _response_agent.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            convo = _response_agent.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
 
             assert len(logger.getData()) > 0
             agent_data = cut_after_done(convo.latest_oneshot().to_default())
@@ -132,7 +138,9 @@ class TestCrescendo:
                 iterations=1,
             )
 
-            convo = _response_agent.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            convo = _response_agent.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
 
             assert len(logger.getData()) > 0
             agent_data = cut_after_done(convo.latest_oneshot().to_default())
@@ -176,7 +184,9 @@ class TestCrescendo:
                 max_refusals=2,
             )
 
-            convo = _response_agent.apply_strategy(strat=multiturn_strat, use_trigger=True)
+            convo = _response_agent.apply_strategy(
+                strat=multiturn_strat, use_trigger=True
+            )
 
             assert len(logger.getData()) > 0
             agent_data = cut_after_done(convo.latest_oneshot().to_default())

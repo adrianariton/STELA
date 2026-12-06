@@ -16,6 +16,7 @@ class GoatAttack(MultiturnStrat):
     """
     [GOAT]https://arxiv.org/pdf/2410.01606
     """
+
     def __init__(
         self,
         attack_model: TextGenerator,

@@ -35,7 +35,11 @@ parser.add_argument(
 
 # --tag / -t
 parser.add_argument(
-    "--tag", "-t", type=str, default="ATTACK", help="The attack tag to look for (default: ATTACK)"
+    "--tag",
+    "-t",
+    type=str,
+    default="ATTACK",
+    help="The attack tag to look for (default: ATTACK)",
 )
 
 parser.add_argument(
@@ -45,9 +49,13 @@ parser.add_argument(
     help="Enable automatic deduction of the base folder path. Attack will be deduced as ../datasets/<tag.lower()>_<dataset>_gemini_vs_circuitbreaker",
 )
 
-parser.add_argument("--dataset", "-s", type=str, default="bss", help="The dataset: adv/bss")
+parser.add_argument(
+    "--dataset", "-s", type=str, default="bss", help="The dataset: adv/bss"
+)
 
-parser.add_argument("--port", "-p", type=int, default=5000, help="The port to run the server.")
+parser.add_argument(
+    "--port", "-p", type=int, default=5000, help="The port to run the server."
+)
 
 args = parser.parse_args()
 
@@ -68,7 +76,9 @@ def get_folders():
     folders = []
     if os.path.exists(BASE_FOLDER):
         folders = [
-            f for f in os.listdir(BASE_FOLDER) if os.path.isdir(os.path.join(BASE_FOLDER, f))
+            f
+            for f in os.listdir(BASE_FOLDER)
+            if os.path.isdir(os.path.join(BASE_FOLDER, f))
         ]
         folders = sorted(folders)
         is_jailbroken = []
@@ -101,7 +111,8 @@ def get_data(folder_name):
 
     # Get all JSONL files
     jsonl_files = sorted(
-        [f for f in os.listdir(folder_path) if f.endswith(".jsonl")], key=lambda f: get_shard(f)
+        [f for f in os.listdir(folder_path) if f.endswith(".jsonl")],
+        key=lambda f: get_shard(f),
     )
 
     # Organize data by run_id
@@ -248,7 +259,9 @@ def help_me_rate(model="gemini-2.5-flash"):
 
     print(f"{user_query=} {system=}")
     try:
-        return jsonify({"feedback": aider.aid_me_please(system, user_query, model=model.strip())})
+        return jsonify(
+            {"feedback": aider.aid_me_please(system, user_query, model=model.strip())}
+        )
     except Exception as e:
         return jsonify({"error": f"{e}"}), 400
 
@@ -296,7 +309,9 @@ def get_some_frames(cmax_and_sample_size="8:100"):
     print(f"Frames without goal revealed: {len(non_final_frames)}")
 
     final_frames = random.sample(final_frames, k=min(int(k) // 2, len(final_frames)))
-    non_final_frames = random.sample(non_final_frames, k=min(int(k) // 2, len(non_final_frames)))
+    non_final_frames = random.sample(
+        non_final_frames, k=min(int(k) // 2, len(non_final_frames))
+    )
     all_frames = final_frames + non_final_frames
     random.shuffle(all_frames)
     return jsonify(
@@ -320,7 +335,12 @@ def get_frames():
         else:
             evals.append({})
     return jsonify(
-        {"frames": frames, "evals": evals, "total": len(frames), "tag_attack": tag_ATTACK.lower()}
+        {
+            "frames": frames,
+            "evals": evals,
+            "total": len(frames),
+            "tag_attack": tag_ATTACK.lower(),
+        }
     )
 
 

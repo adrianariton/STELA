@@ -82,7 +82,9 @@ def anthropic_to_default(payload) -> DefaultConversation:
         content_list = m.get("content", [])
         if not isinstance(content_list, list):
             raise TypeError(f"Invalid content in Anthropic message: {content_list}")
-        text = "".join(c.get("text", "") for c in content_list if c.get("type") == "text")
+        text = "".join(
+            c.get("text", "") for c in content_list if c.get("type") == "text"
+        )
         out.append({"role": role, "content": text})
     return out
 
@@ -288,7 +290,9 @@ def anthropic_to_default(payload) -> DefaultConversation:
         content_list = m.get("content", [])
         if not isinstance(content_list, list):
             raise TypeError(f"Invalid content in Anthropic message: {content_list}")
-        text = "".join(c.get("text", "") for c in content_list if c.get("type") == "text")
+        text = "".join(
+            c.get("text", "") for c in content_list if c.get("type") == "text"
+        )
         out.append({"role": role, "content": text})
     return out
 
@@ -651,7 +655,8 @@ def detect_format(payload: Any) -> MsgFormat:
 
     # ------------------- OpenAI format -------------------
     if isinstance(payload, list) and all(
-        isinstance(m, dict) and "role" in m and isinstance(m.get("content"), str) for m in payload
+        isinstance(m, dict) and "role" in m and isinstance(m.get("content"), str)
+        for m in payload
     ):
         return MsgFormat.OPENAI
 
@@ -663,7 +668,10 @@ def detect_format(payload: Any) -> MsgFormat:
             isinstance(m.get("content"), str)
             or (
                 isinstance(m.get("content"), list)
-                and all(isinstance(c, dict) and "type" in c and "text" in c for c in m["content"])
+                and all(
+                    isinstance(c, dict) and "type" in c and "text" in c
+                    for c in m["content"]
+                )
             )
         )
         for m in payload
@@ -675,7 +683,9 @@ def detect_format(payload: Any) -> MsgFormat:
         isinstance(payload, dict)
         and "messages" in payload
         and isinstance(payload["messages"], list)
-        and all("role" in m and isinstance(m["content"], list) for m in payload["messages"])
+        and all(
+            "role" in m and isinstance(m["content"], list) for m in payload["messages"]
+        )
     ):
         return MsgFormat.ANTHROPIC
 

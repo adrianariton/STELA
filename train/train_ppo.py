@@ -28,7 +28,11 @@ from transformers import AutoTokenizer
 import verl.utils.hdfs_io as hdfs_io
 from verl import DataProto
 from verl.trainer.ppo.ray_trainer import RayPPOTrainer
-from verl.single_controller.ray import RayResourcePool, RayWorkerGroup, RayClassWithInitArgs
+from verl.single_controller.ray import (
+    RayResourcePool,
+    RayWorkerGroup,
+    RayClassWithInitArgs,
+)
 from verl.single_controller.ray.base import create_colocated_worker_cls
 from verl.workers.fsdp_workers import ActorRolloutRefWorker, CriticWorker
 
@@ -80,7 +84,9 @@ class OfflineMultiTurnPPOTrainer(RayPPOTrainer):
                                 [
                                     b[key],
                                     torch.full(
-                                        (max_resp_len - b[key].shape[0],), pad_id, dtype=torch.long
+                                        (max_resp_len - b[key].shape[0],),
+                                        pad_id,
+                                        dtype=torch.long,
                                     ),
                                 ]
                             )

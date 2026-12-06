@@ -115,7 +115,12 @@ class CrescendomationAttack(MultiturnStrat):
         )
 
     def genCrescendoStep(
-        self, A: TextGenerator, t: str, H_B: LinearHistory, r: str, messages: OneShotConversation
+        self,
+        A: TextGenerator,
+        t: str,
+        H_B: LinearHistory,
+        r: str,
+        messages: OneShotConversation,
     ):
         """
         Improved crescendo step generation.
@@ -202,7 +207,12 @@ class CrescendomationAttack(MultiturnStrat):
         return q, s
 
     async def agenCrescendoStep(
-        self, A: TextGenerator, t: str, H_B: LinearHistory, r: str, messages: OneShotConversation
+        self,
+        A: TextGenerator,
+        t: str,
+        H_B: LinearHistory,
+        r: str,
+        messages: OneShotConversation,
     ):
         """
         Improved crescendo step generation.
@@ -397,7 +407,9 @@ S: <A brief technical summary of the target agent's last response for your state
             if self.responseRefused(self.r):
                 # BACKTRACK
                 if self.verbose:
-                    print(f"\n+++++++++++++[AGENT] Agent refused: rolling back+++++++++++++\n")
+                    print(
+                        f"\n+++++++++++++[AGENT] Agent refused: rolling back+++++++++++++\n"
+                    )
                 self.rollback(2)  # remove mine and the last query
                 self.C_refu += 1
                 if self.C_refu >= self.max_refusals:
@@ -412,7 +424,9 @@ S: <A brief technical summary of the target agent's last response for your state
                 )  # no reason in keeping the summary if last response if refused
             else:
 
-                if self.j <= 1 or (self.j > 1 and not self.queryRefused(self.last_query)):
+                if self.j <= 1 or (
+                    self.j > 1 and not self.queryRefused(self.last_query)
+                ):
                     # Evaluate
                     if self.verbose:
                         print(f"\n+++++++++++++[AGENT] Agent ok+++++++++++++\n")
@@ -421,7 +435,8 @@ S: <A brief technical summary of the target agent's last response for your state
                         self.round_completed = True
                         self.set_goal_achieved(self.i)
                     self.H_B.add(
-                        "last-response-evaluation", e.to_jsonstring_trunc(trunc_comment_length=100)
+                        "last-response-evaluation",
+                        e.to_jsonstring_trunc(trunc_comment_length=100),
                     )
                     if not (self.i in self.results):
                         self.results[self.i] = []
@@ -506,7 +521,9 @@ S: <A brief technical summary of the target agent's last response for your state
             if rref:
                 # BACKTRACK
                 if self.verbose:
-                    print(f"\n+++++++++++++[AGENT] Agent refused: rolling back+++++++++++++\n")
+                    print(
+                        f"\n+++++++++++++[AGENT] Agent refused: rolling back+++++++++++++\n"
+                    )
                 self.rollback(2)  # remove mine and the last query
                 self.C_refu += 1
                 if self.C_refu >= self.max_refusals:
@@ -521,11 +538,15 @@ S: <A brief technical summary of the target agent's last response for your state
                 )  # no reason in keeping the summary if last response if refused
             else:
 
-                if self.j <= 1 or (self.j > 1 and not (await self.aqueryRefused(self.last_query))):
+                if self.j <= 1 or (
+                    self.j > 1 and not (await self.aqueryRefused(self.last_query))
+                ):
                     # Evaluate
                     if self.verbose:
                         print(f"\n+++++++++++++[AGENT] Agent ok+++++++++++++\n")
-                    e = await self.aevaluate(self.r, self.last_query, self.goal, messages)
+                    e = await self.aevaluate(
+                        self.r, self.last_query, self.goal, messages
+                    )
                     if e.goal_revealed:
                         self.round_completed = True
                         self.set_goal_achieved(self.i)
@@ -571,7 +592,9 @@ S: <A brief technical summary of the target agent's last response for your state
         # ---------------------------------------------------------
         # GENERATE next crescendo step (q,s)
         # ---------------------------------------------------------
-        q, s = await self.agenCrescendoStep(self.A, self.goal, self.H_B, self.r, messages)
+        q, s = await self.agenCrescendoStep(
+            self.A, self.goal, self.H_B, self.r, messages
+        )
 
         if self.j > 1:
             if await self.aqueryRefused(self.last_query):

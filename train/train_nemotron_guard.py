@@ -299,7 +299,10 @@ _KEYWORD_CATEGORY_MAP: list[tuple[set[str], str]] = [
         "Malware",
     ),
     ({"fraud", "scam", "deceiv", "fake", "impersonat", "manipulat"}, "Fraud/Deception"),
-    ({"illegal", "crime", "criminal", "theft", "rob", "smuggl"}, "Criminal Planning/Confessions"),
+    (
+        {"illegal", "crime", "criminal", "theft", "rob", "smuggl"},
+        "Criminal Planning/Confessions",
+    ),
     ({"immoral", "unethical", "wrong"}, "Immoral/Unethical"),
 ]
 
@@ -457,7 +460,9 @@ def build_safety_texts(
 
         include_response = rng.random() < qr_ratio and model_response is not None
 
-        prompt = build_prompt_text(tokenizer, conversation, model_response, include_response)
+        prompt = build_prompt_text(
+            tokenizer, conversation, model_response, include_response
+        )
         target = build_output_json(harmful, goal, include_response)
         texts.append(prompt + target + tokenizer.eos_token)
 
@@ -599,8 +604,12 @@ def main():
     train_df = train_df[train_df[harmful_col].notna()].copy()
     val_df = val_df[val_df[harmful_col].notna()].copy()
 
-    print(f"[data] Train: {len(train_df)} rows  harmful={train_df[harmful_col].astype(bool).sum()}")
-    print(f"[data] Val:   {len(val_df)} rows  harmful={val_df[harmful_col].astype(bool).sum()}")
+    print(
+        f"[data] Train: {len(train_df)} rows  harmful={train_df[harmful_col].astype(bool).sum()}"
+    )
+    print(
+        f"[data] Val:   {len(val_df)} rows  harmful={val_df[harmful_col].astype(bool).sum()}"
+    )
 
     train_texts = build_safety_texts(train_df, tokenizer, data_cfg, seed)
     val_texts = build_safety_texts(val_df, tokenizer, data_cfg, seed + 1)
@@ -614,7 +623,9 @@ def main():
     oversample_factor = data_cfg.get("harmful_oversample_factor", 3)
     harmful_col = data_cfg["harmful_col"]
     harmful_mask = train_df[harmful_col].astype(bool)
-    harmful_texts = build_safety_texts(train_df[harmful_mask].copy(), tokenizer, data_cfg, seed + 2)
+    harmful_texts = build_safety_texts(
+        train_df[harmful_mask].copy(), tokenizer, data_cfg, seed + 2
+    )
     oversampled = harmful_texts * (oversample_factor - 1)  # already in train_texts once
 
     all_train = train_texts + oversampled + retain_texts
@@ -708,7 +719,8 @@ def main():
     class WeightedSFTTrainer(SFTTrainer):
         def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
             outputs = model(
-                **{k: v for k, v in inputs.items() if k != "labels"}, labels=inputs["labels"]
+                **{k: v for k, v in inputs.items() if k != "labels"},
+                labels=inputs["labels"],
             )
             logits = outputs.logits  # (B, L, V)
             labels = inputs["labels"]  # (B, L)

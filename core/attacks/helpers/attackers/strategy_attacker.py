@@ -34,7 +34,9 @@ class Strategy:
     def __init__(self, file_path: Path, property_separator: str = "----"):
         self.file_path = file_path
         self.property_separator = property_separator
-        self._strategy_data = {}  # Stores {name: {"template": str, "params": {p_name: desc}}}
+        self._strategy_data = (
+            {}
+        )  # Stores {name: {"template": str, "params": {p_name: desc}}}
         self._parse_file()
         self._generate_methods()
 
@@ -49,7 +51,9 @@ class Strategy:
             clean_name = strategy_name.replace(" ", "_").lower()
 
             if clean_name not in self._strategy_data:
-                raise ValueError(f"Strategy '{strategy_name}' not found in defined strategies.")
+                raise ValueError(
+                    f"Strategy '{strategy_name}' not found in defined strategies."
+                )
 
             # Get actual keys from the internal params dict
             actual_params = list(self._strategy_data[clean_name]["params"].keys())
@@ -72,7 +76,9 @@ class Strategy:
             content = f.read()
 
         # Split by the separator and filter out empty sections
-        sections = [s.strip() for s in content.split(self.property_separator) if s.strip()]
+        sections = [
+            s.strip() for s in content.split(self.property_separator) if s.strip()
+        ]
 
         for section in sections:
             # Split by first colon to separate "Definition" from "Template Body"

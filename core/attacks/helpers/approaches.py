@@ -8,7 +8,10 @@ class AttackApproach:
     @staticmethod
     def stringify(approaches: list["AttackApproach"]) -> str:
         return "\n---\n".join(
-            [f"Attack Name: {a.id()} \n Attack Description: {a.get()}" for a in approaches]
+            [
+                f"Attack Name: {a.id()} \n Attack Description: {a.get()}"
+                for a in approaches
+            ]
         )
 
 

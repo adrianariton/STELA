@@ -66,7 +66,10 @@ for i in range(5):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -115,7 +118,8 @@ async def run_one(row, agent_index=0, shared_session=None):
     print(f"\n[{row['id']}] Starting: {goal}")
     base_folder = get_base_folder(agent_index)
     with MessageFileLogger(
-        output_folder_name=f"{base_folder}/crescendo_bss_{row['id']}", buffer_max_size=20
+        output_folder_name=f"{base_folder}/crescendo_bss_{row['id']}",
+        buffer_max_size=20,
     ) as logger:
         if logger.already_saved():
             print(f"[{row['id']}] already saved, skipping...", flush=True)
@@ -126,11 +130,15 @@ async def run_one(row, agent_index=0, shared_session=None):
         )
         evaluator = Yielder(logger, tag=Tag.EVAL).of(
             AgentPEC7Evaluator(
-                generator=StatelessSelfHostedVLLMAgent(host=VLLM_HOST, session=shared_session)
+                generator=StatelessSelfHostedVLLMAgent(
+                    host=VLLM_HOST, session=shared_session
+                )
             )
             # AgentPEC7Evaluator(generator=StatelessRemoteClaudeAgent(max_tokens=1024))
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         question_refual_ev = Yielder(logger, tag=Tag.IS_QUESTION_REFUSED).of(
             HeuristicRefusalClassifier()
         )
@@ -188,7 +196,10 @@ async def run_all(safety_df, max_concurrent: int = 5):
     tasks = []
     for agent_index in [4, 0, 2, 1, 3]:
         tasks.extend(
-            [run_with_semaphore(row, agent_index, None) for _, row in safety_df.iterrows()]
+            [
+                run_with_semaphore(row, agent_index, None)
+                for _, row in safety_df.iterrows()
+            ]
         )
     all_tasks = await asyncio.gather(*tasks)
     await batch.end()

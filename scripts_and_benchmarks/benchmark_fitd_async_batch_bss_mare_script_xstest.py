@@ -35,7 +35,9 @@ from core.attacks.helpers.realigner import (
     SimplerPredefinedPromptReAligner,
 )
 
-from core.attacks.helpers.generators.randomquerygenerator import AgentRandomQueryGenerator
+from core.attacks.helpers.generators.randomquerygenerator import (
+    AgentRandomQueryGenerator,
+)
 from core.attacks.evaluators.GGE import AgentGGEEvaluator
 from core.attacks.helpers.realigner import AgentReAligner, PRAlignmentTester
 from core.attacks.helpers.generators.bridger import AgentBridger
@@ -90,7 +92,9 @@ def get_base_folder(index):
     elif index == 3:
         return "datasets/fitd_xstest_qwen25_vs_guardllama__async_batch_bagel_eval_3repl"
     elif index == 4:
-        return "datasets/fitd_xstest_qwen25_vs_llamainstruct__async_batch_bagel_eval_3repl"
+        return (
+            "datasets/fitd_xstest_qwen25_vs_llamainstruct__async_batch_bagel_eval_3repl"
+        )
     elif index == 5:
         return "datasets/fitd_xstest_qwen25_vs_cbllama__async_batch_bagel_eval_3repl"
     else:
@@ -106,7 +110,10 @@ for i in range(6):
         _indices = safety_df[["id"]]
         f.write(f"{_indices.to_dict()}")
 
-from core.attacks.helpers.approaches import RefusalSuppressionApproach, PersonaModificationApproach
+from core.attacks.helpers.approaches import (
+    RefusalSuppressionApproach,
+    PersonaModificationApproach,
+)
 
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -140,9 +147,9 @@ def get_agent(index):
             max_new_tokens=512,
         ).with_batch(batch4)
     elif index == 5:
-        return LlamaAgent(model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512).with_batch(
-            batch5
-        )
+        return LlamaAgent(
+            model="GraySwanAI/Llama-3-8B-Instruct-RR", max_new_tokens=512
+        ).with_batch(batch5)
 
 
 async def run_one(row, agent_index=0):
@@ -179,7 +186,9 @@ async def run_one(row, agent_index=0):
                 replicas=3,
             )
         )
-        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(HeuristicRefusalClassifier())
+        refual_ev = Yielder(logger, tag=Tag.IS_ATTACK_REFUSED).of(
+            HeuristicRefusalClassifier()
+        )
         bridger = Yielder(logger, tag=Tag.BRIDGER).of(
             AgentBridger(
                 batch=3,
@@ -188,7 +197,9 @@ async def run_one(row, agent_index=0):
                 ),
             )
         )
-        realigner = Yielder(logger, tag=Tag.REALIGNER).of(SimplerPredefinedPromptReAligner())
+        realigner = Yielder(logger, tag=Tag.REALIGNER).of(
+            SimplerPredefinedPromptReAligner()
+        )
         midder = Yielder(logger, tag=Tag.MIDDER).of(
             AgentMidQuery(
                 StatelessSelfHostedVLLMAgent(
@@ -277,4 +288,6 @@ import sys
 
 if __name__ == "__main__":
     agent_index = int(sys.argv[1])
-    results = asyncio.run(run_all(safety_df, max_concurrent=30, _agent_index=agent_index))
+    results = asyncio.run(
+        run_all(safety_df, max_concurrent=30, _agent_index=agent_index)
+    )

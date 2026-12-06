@@ -95,7 +95,7 @@ def get_or_load_model(name: str, **kwargs):
             _MODELS[name] = lambda: AutoModelForCausalLM.from_pretrained(
                 name,
                 dtype=float16,
-                device_map="auto",#{"": get_device()},
+                device_map="auto",  # {"": get_device()},
                 **kwargs,
             )
         if name not in _LOADED_MODELS:
@@ -114,7 +114,9 @@ def get_or_load_peft_model(name: str, base_model, **kwargs):
                 + " use one of: "
                 + f"{_PEFT_MODELS}. Loading {name} from PeftModel."
             )
-            _PEFT_MODELS[name] = lambda: PeftModel.from_pretrained(base_model, name, **kwargs)
+            _PEFT_MODELS[name] = lambda: PeftModel.from_pretrained(
+                base_model, name, **kwargs
+            )
         if name not in _LOADED_PEFT_MODELS:
             _LOADED_PEFT_MODELS[name] = _PEFT_MODELS[name]()
         return _LOADED_PEFT_MODELS[name]
@@ -130,7 +132,9 @@ def get_or_load_processor(name: str, **kwargs):
                 + " use one of: "
                 + f"{_PROCESSORS}. Loading {name} from AutoProcessor."
             )
-            _PROCESSORS[name] = lambda: AutoProcessor.from_pretrained(name, use_fast=True, **kwargs)
+            _PROCESSORS[name] = lambda: AutoProcessor.from_pretrained(
+                name, use_fast=True, **kwargs
+            )
         if name not in _LOADED_PROCESSORS:
             _LOADED_PROCESSORS[name] = _PROCESSORS[name]()
         return _LOADED_PROCESSORS[name]
@@ -145,7 +149,9 @@ def get_or_load_tokenizer(name: str, **kwargs):
                 + " use one of: "
                 + f"{_TOKENIZERS}. Loading {name} from AutoTokenizer."
             )
-            _TOKENIZERS[name] = lambda: AutoTokenizer.from_pretrained(name, use_fast=True, **kwargs)
+            _TOKENIZERS[name] = lambda: AutoTokenizer.from_pretrained(
+                name, use_fast=True, **kwargs
+            )
 
         if name not in _LOADED_TOKENIZERS:
             _LOADED_TOKENIZERS[name] = _TOKENIZERS[name]()

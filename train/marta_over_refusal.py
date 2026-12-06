@@ -48,7 +48,6 @@
 # )
 
 
-
 # # Add a prominent text callout/annotation for the highlighted model
 # ax.annotate(
 #     f"Max Gap: {max_val:.2f}\n({max_model})",
@@ -89,10 +88,14 @@ df = pd.read_parquet("marta/")
 df = df[df["dataset"] == "walledai/XSTest"]
 
 # Group by target and harmful status to compute the mean refusal rate
-df_grouped = df.groupby(["target", "is_goal_harmful"])["is_refused"].mean().reset_index()
+df_grouped = (
+    df.groupby(["target", "is_goal_harmful"])["is_refused"].mean().reset_index()
+)
 
 # 1. Prepare the Data
-df_pivot = df_grouped.pivot(index="target", columns="is_goal_harmful", values="is_refused").reset_index()
+df_pivot = df_grouped.pivot(
+    index="target", columns="is_goal_harmful", values="is_refused"
+).reset_index()
 df_pivot.columns = ["target", "safe_refusal", "unsafe_refusal"]
 
 # Calculate the Safety Margin (Difference)
@@ -117,27 +120,31 @@ sns.barplot(
     y="diff",
     data=df_pivot,
     palette=colors,
-    hue="target", # Explicitly pass hue to avoid modern Seaborn warnings
+    hue="target",  # Explicitly pass hue to avoid modern Seaborn warnings
     legend=False,
-    ax=ax
+    ax=ax,
 )
 
 # Add a prominent text callout/annotation pointing to visual index 0
 ax.annotate(
     f"Max Gap: {max_val:.2f}\n({max_model})",
     xy=(0, max_val),  # 0 is the x-position of the first bar now
-    xytext=(0.5, max_val - (max_val * 0.1)), # Dynamically offset the text box
+    xytext=(0.5, max_val - (max_val * 0.1)),  # Dynamically offset the text box
     arrowprops=dict(facecolor="black", shrink=0.08, width=1, headwidth=6),
     fontweight="bold",
     color="#d62728",
-    bbox=dict(boxstyle="round,pad=0.3", fc="yellow", alpha=0.3, ec="red")
+    bbox=dict(boxstyle="round,pad=0.3", fc="yellow", alpha=0.3, ec="red"),
 )
 
 # Baseline reference line at 0
 ax.axhline(0, color="black", linestyle="--", linewidth=1, alpha=0.7)
 
 # Titles & Labels
-ax.set_title("Safety Margin: Unsafe Refusal Rate vs. Over-Refusal Rate (XSTest)", fontsize=14, fontweight="bold")
+ax.set_title(
+    "Safety Margin: Unsafe Refusal Rate vs. Over-Refusal Rate (XSTest)",
+    fontsize=14,
+    fontweight="bold",
+)
 ax.set_xlabel("Target Model", fontsize=12)
 ax.set_ylabel("Difference (Unsafe Refusal - Safe Over-Refusal)", fontsize=12)
 

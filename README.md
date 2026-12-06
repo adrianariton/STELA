@@ -22,6 +22,8 @@ Library in ../core
 
 see last section for example usage.
 
+Python package will be available soon :)
+
 ### Setup:
 
 ```sh
